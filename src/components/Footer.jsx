@@ -31,6 +31,15 @@ const Footer = () => {
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-warmWood shrink-0"></span>
               <span>營業時間：18:00 ~ 23:00</span>
             </li>
+            <li className="flex items-center justify-center lg:justify-start gap-3">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-warmWood shrink-0"></span>
+              <span>
+                聯絡信箱：
+                <a href="mailto:bbcx169@gmail.com" className="hover:text-amberRed transition-colors underline underline-offset-4">
+                  bbcx169@gmail.com
+                </a>
+              </span>
+            </li>
           </ul>
         </div>
 
@@ -53,9 +62,13 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* 底部版權宣告 */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 mt-12 text-center text-xs font-sans text-darkWood/60">
-        Copyright © 2026 冰糖璃工作室. All Rights Reserved.
+      {/* 底部版權宣告與隱私權政策 */}
+      <div className="relative z-10 max-w-7xl mx-auto px-6 mt-12 text-center text-xs font-sans text-darkWood/60 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
+        <span>Copyright © 2026 冰糖璃工作室. All Rights Reserved.</span>
+        <span className="hidden sm:inline text-darkWood/30">|</span>
+        <a href="/privacy" className="hover:text-amberRed transition-colors underline underline-offset-4">
+          隱私權政策
+        </a>
       </div>
     </footer>
   );

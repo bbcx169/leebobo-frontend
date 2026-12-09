@@ -105,6 +105,15 @@ const ContactUs = () => {
                                     <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-warmWood shrink-0"></span>
                                     <div><p className="font-bold text-darkWood mb-1">營業時間</p><p className="font-light text-base md:text-lg tracking-wider">每日 18:00 ~ 23:00 </p></div>
                                 </li>
+                                <li className="flex items-start gap-4">
+                                    <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-warmWood shrink-0"></span>
+                                    <div>
+                                        <p className="font-bold text-darkWood mb-1">聯絡信箱</p>
+                                        <a href="mailto:bbcx169@gmail.com" className="font-light text-base md:text-lg hover:text-amberRed transition-colors underline underline-offset-4">
+                                            bbcx169@gmail.com
+                                        </a>
+                                    </div>
+                                </li>
                             </ul>
                         </div>
 
