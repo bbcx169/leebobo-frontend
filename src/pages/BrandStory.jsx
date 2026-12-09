@@ -92,7 +92,7 @@ const BrandStory = ({ navigateTo }) => {
                     <p className="text-warmWood font-sans tracking-[0.2em] text-sm mb-4">TASTE THE MEMORY</p>
                     <h3 className="text-3xl md:text-4xl font-serif font-bold text-amberRed mb-6">品嚐歲月熬煮的甜蜜</h3>
                     <p className="text-darkWood/70 font-sans mb-10 text-lg font-light leading-relaxed">從寧夏夜市出發，結合現代美學。<br/>現在，我們將這份琥珀色的溫暖，送到您手中。</p>
-                    <button onClick={() => navigateTo('list')} className="inline-block bg-amberRed text-white font-serif tracking-widest px-10 py-4 rounded-full hover:bg-darkWood transition-colors duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">商品訂購</button>
+                    <button onClick={() => navigateTo('/list')} className="inline-block bg-amberRed text-white font-serif tracking-widest px-10 py-4 rounded-full hover:bg-darkWood transition-colors duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">商品訂購</button>
                 </div>
             </section>
         </div>

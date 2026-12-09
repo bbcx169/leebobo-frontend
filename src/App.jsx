@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 
 // 引入全站共用元件
 import Footer from './components/Footer';
@@ -142,14 +142,14 @@ function AppContent() {
       {/* --- 導覽列 --- */}
       <nav className={`fixed w-full z-50 transition-all duration-500 ${isNavScrolled ? 'px-0' : 'px-0'}`}>
         <div className={`mx-auto flex justify-between items-center max-w-7xl transition-all duration-300 ${isNavScrolled ? 'glass-nav-scrolled shadow-sm w-full px-6 py-4 rounded-none' : 'glass-panel-light mx-4 mt-4 rounded-2xl px-6 py-4'}`}>
-            <div className="font-serif text-2xl font-bold tracking-widest text-amberRed cursor-pointer" onClick={() => handleNavigate('/')}>李伯伯糖葫蘆</div>
+            <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="font-serif text-2xl font-bold tracking-widest text-amberRed cursor-pointer">李伯伯糖葫蘆</Link>
             
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wider text-darkWood">
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/'); }} className={`transition-colors duration-300 ${location.pathname === '/' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>品牌故事</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/process'); }} className={`transition-colors duration-300 ${location.pathname === '/process' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/list'); }} className={`transition-colors duration-300 ${['/list', '/order', '/success'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>商品訂購</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/inquiry'); }} className={`transition-colors duration-300 ${location.pathname === '/inquiry' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂單查詢</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/contact'); }} className={`transition-colors duration-300 ${location.pathname === '/contact' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>聯絡我們</a>
+                <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>品牌故事</Link>
+                <Link to="/process" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/process' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</Link>
+                <Link to="/list" onClick={() => { setSubmittedOrder(null); setIsMobileMenuOpen(false); }} className={`transition-colors duration-300 ${['/list', '/order', '/success'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>商品訂購</Link>
+                <Link to="/inquiry" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/inquiry' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂單查詢</Link>
+                <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/contact' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>聯絡我們</Link>
                 
                 {['/list', '/order'].includes(location.pathname) && (
                     /* 💡 修正：將跳轉邏輯改為 handleCartClick 進行攔截檢查 */
@@ -176,11 +176,11 @@ function AppContent() {
 
         {isMobileMenuOpen && (
             <div className="md:hidden glass-panel-light mx-4 mt-2 p-5 rounded-2xl flex flex-col space-y-4 text-center text-darkWood tracking-wider shadow-lg">
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/'); }} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>品牌故事</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/process'); }} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/process' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/list'); }} className={`py-2 border-b border-warmWood/20 ${['/list', '/order', '/success'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>商品訂購</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/inquiry'); }} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/inquiry' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂單查詢</a>
-                <a href="#" onClick={(e) => { e.preventDefault(); handleNavigate('/contact'); }} className={`py-2 ${location.pathname === '/contact' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>聯絡我們</a>
+                <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>品牌故事</Link>
+                <Link to="/process" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/process' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</Link>
+                <Link to="/list" onClick={() => { setSubmittedOrder(null); setIsMobileMenuOpen(false); }} className={`py-2 border-b border-warmWood/20 ${['/list', '/order', '/success'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>商品訂購</Link>
+                <Link to="/inquiry" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/inquiry' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂單查詢</Link>
+                <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 ${location.pathname === '/contact' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>聯絡我們</Link>
             </div>
         )}
       </nav>
