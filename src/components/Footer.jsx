@@ -35,8 +35,8 @@ const Footer = () => {
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-warmWood shrink-0"></span>
               <span>
                 聯絡信箱：
-                <a href="mailto:bbcx169@gmail.com" className="hover:text-amberRed transition-colors underline underline-offset-4">
-                  bbcx169@gmail.com
+                <a href="mailto:johnnysstudio@muse.ai" className="hover:text-amberRed transition-colors underline underline-offset-4">
+                  johnnysstudio@muse.ai
                 </a>
               </span>
             </li>
