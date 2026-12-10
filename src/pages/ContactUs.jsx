@@ -109,8 +109,8 @@ const ContactUs = () => {
                                     <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-warmWood shrink-0"></span>
                                     <div>
                                         <p className="font-bold text-darkWood mb-1">聯絡信箱</p>
-                                        <a href="mailto:bbcx169@gmail.com" className="font-light text-base md:text-lg hover:text-amberRed transition-colors underline underline-offset-4">
-                                            bbcx169@gmail.com
+                                        <a href="mailto:johnnysstudio@muse.ai" className="font-light text-base md:text-lg hover:text-amberRed transition-colors underline underline-offset-4">
+                                            johnnysstudio@muse.ai
                                         </a>
                                     </div>
                                 </li>
