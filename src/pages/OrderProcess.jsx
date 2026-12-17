@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 // ⚠️ 注意這裡：沒有大括號的預設匯入
 import useScrollFadeIn from '../hooks/useScrollFadeIn';
 
@@ -20,8 +21,18 @@ const OrderProcess = ({ navigateTo }) => {
         { id: 2, title: "確認門檻", desc: ["最低起訂量 50 支", "活動日前 14 天預訂"], icon: <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> },
         { id: 3, title: "填寫資訊", desc: ["選擇您的活動類別", "填寫精確收貨與場地資訊"], icon: <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg> },
         { id: 4, title: "送出訂單", desc: ["確認總金額與運費", "系統自動生成 PDF 備份"], icon: <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> },
-        { id: 5, title: "LINE 確認", desc: ["加入李伯伯官方 LINE", "傳送訂單編號進行確認"], icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.122.303.079.778.039 1.085l-.171 1.027c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967 1.739-1.907 2.572-3.843 2.572-5.992z"/></svg> }
+        { id: 5, title: "LINE 確認", desc: ["加入李伯伯官方 LINE", "傳送訂單編號進行確認", "等待較久未收到回覆，可直接撥打 0912-294-022 詢問"], icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.122.303.079.778.039 1.085l-.171 1.027c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967 1.739-1.907 2.572-3.843 2.572-5.992z"/></svg> }
     ];
+
+    const calculatorLink = (
+        <Link
+            to="/delivery-calculator"
+            onClick={(e) => e.stopPropagation()}
+            className="text-amberRed font-bold underline underline-offset-2 hover:text-darkWood transition-colors"
+        >
+            雙北專車配送運費試算器
+        </Link>
+    );
 
     const faqCategories = [
         { 
@@ -30,7 +41,7 @@ const OrderProcess = ({ navigateTo }) => {
                 { q: "最低訂購數量是多少？", a: "為了維持職人熬糖的品質與新鮮度，單筆訂單糖葫蘆總數需達 50 支（不限口味組合）才予出貨。" }, 
                 { q: "單日訂購數量有上限嗎？", a: "有的。為了堅持每一支糖葫蘆都是當日純手工新鮮熬製，確保糖衣薄脆不黏牙的最高品質，我們每日的產能上限為 800 支。若您預定日期的額度已滿，系統會溫馨提醒您微調數量或更改日期。感謝您的體諒與支持，讓我們為您呈現最完美的甜蜜！🍡" },
                 { q: "我需要提前多久訂購？", a: "所有產品皆為接單後新鮮製作。請務必於活動日前 14 天完成預訂，以利職人備料。" }, 
-                { q: "送出訂單後如何確認是否成功？", a: "送出後系統會生成 PDF 明細，請務必點擊連結加入「LINE 官方帳號」告知訂單編號，待專人核對細節後訂單才正式成立。" }, 
+                { q: "送出訂單後如何確認是否成功？", a: "送出後系統會生成 PDF 明細，請務必點擊連結加入「LINE 官方帳號」告知訂單編號，待專人核對細節後訂單才正式成立。若等待較久未收到回覆，可直接撥打 0912-294-022 詢問。" }, 
                 { q: "如何支付貨款？", a: "目前採「預付訂金、交付尾款」之方式辦理：訂金支付：請依商家提供之帳號，進行 銀行轉帳 / ATM 匯款 支付訂金，以完成訂購程序。並請於 LINE 官方帳號回傳「帳號後五碼」以利對帳。餘款支付：最後於交付商品時，以現金支付剩餘款項即可。" },
                 { q: "可以更改訂購數量或口味嗎？", a: "若需調整請於活動日 7 天前透過 LINE 或 電話 聯繫。因 14 天內已進入備料階段，我們將盡力協助但不保證能修改。" }
             ] 
@@ -38,9 +49,27 @@ const OrderProcess = ({ navigateTo }) => {
         { 
             category: "🚚 配送與取貨", 
             items: [
-                { q: "運費如何計算？", a: "所有專車配送訂單皆無免運門檻，統一依「收件行政區」與「交貨／搬運方式」透明計價（出貨起點：新北市三重區）。雙北固定區單趟 NT$300～NT$600；部分遠距行政區與非雙北外縣市採專人另行報價。您可透過「雙北專車配送運費試算器」即時查詢；若選擇門市自取則免運費。" }, 
+                {
+                    q: "運費如何計算？",
+                    a: (
+                        <>
+                            所有專車配送訂單皆無免運門檻，統一依「收件行政區」與「交貨／搬運方式」透明計價（出貨起點：新北市三重區）。雙北固定區單趟 NT$300～NT$600；部分遠距行政區與非雙北外縣市採專人另行報價；若選擇門市自取則免運費。可開啟{' '}
+                            {calculatorLink}{' '}
+                            試算。
+                        </>
+                    )
+                },
                 { q: "可以指定精準的送達時間嗎？", a: "可選擇時段，但受路況影響，建議將收貨時間設定在活動開始前 1-2 小時，保留彈性緩衝。" },
-                { q: "送貨司機可以幫我送到樓上或是進入會場嗎？", a: "預設為「一樓／平面點交」（不含等候與搬運）。如需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起（實際金額依配送平台系統顯示為準）。" }
+                {
+                    q: "送貨司機可以幫我送到樓上或是進入會場嗎？",
+                    a: (
+                        <>
+                            預設為「一樓／平面點交」（不含等候與搬運）。如需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起。可開啟{' '}
+                            {calculatorLink}{' '}
+                            試算。
+                        </>
+                    )
+                }
             ] 
         },
         { 
@@ -59,7 +88,16 @@ const OrderProcess = ({ navigateTo }) => {
                 { q: "什麼時間點收貨最合適？", a: "強烈建議將收貨時間設定在宴客開始前 2 小時，並請婚企人員協助先存放在冷藏環境。" },
                 // 💡 顧問修正：新增關於婚禮為什麼需要雙收貨人的 FAQ
                 { q: "為什麼婚宴訂單需要提供兩位收貨人的聯絡資訊？", a: "婚宴當日新人行程緊湊且現場環境較為嘈雜，常有漏接物流電話的情況。為確保糖葫蘆能在指定時間順利送達，避免延誤您的流程，我們強烈建議提供兩位現場代收親友（如：伴郎、總召或工作人員）的聯絡電話，讓您能安心享受專屬於您的美好時刻！🍡" },
-                { q: "送貨司機可以幫我送到樓上或是進入宴客廳嗎？", a: "預設為「一樓／平面點交」（不含等候與搬運）。若需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起（實際金額依配送平台系統顯示為準）；也建議事先安排現場親友或婚企人員接應。" }
+                {
+                    q: "送貨司機可以幫我送到樓上或是進入宴客廳嗎？",
+                    a: (
+                        <>
+                            預設為「一樓／平面點交」（不含等候與搬運）。若需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起；也建議事先安排現場親友或婚企人員接應。可開啟{' '}
+                            {calculatorLink}{' '}
+                            試算。
+                        </>
+                    )
+                }
             ] 
         }
     ];
@@ -138,11 +176,15 @@ const OrderProcess = ({ navigateTo }) => {
                             <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>外縣市與遠距地區</h4>
                             <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">可選擇「門市自取（免運）」，或選擇「專車配送 → 其他縣市／遠距行政區」，下單後由專人依完整地址與車況另行報價。</p>
                         </div>
+                        <div>
+                            <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>門市自取</h4>
+                            <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">免運費・需配合商家時間地點自取</p>
+                        </div>
                         <div className="pt-1">
                             <button
                                 type="button"
                                 onClick={() => navigateTo('/delivery-calculator')}
-                                className="w-full inline-flex items-center justify-center gap-2 bg-darkWood hover:bg-amberRed text-white font-bold text-sm py-3 px-5 rounded-xl shadow-sm transition-colors"
+                                className="w-full inline-flex items-center justify-center gap-2 bg-amberRed/10 hover:bg-amberRed text-amberRed hover:text-white border border-amberRed/30 font-bold text-sm py-3 px-5 rounded-xl shadow-sm transition-all"
                             >
                                 🚚 開啟雙北專車配送運費試算器
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
