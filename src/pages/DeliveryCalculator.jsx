@@ -194,30 +194,6 @@ export default function DeliveryCalculator() {
               </div>
 
               <DeliveryAlerts quote={quote} />
-
-              <div className="pt-2 space-y-2.5">
-                <Link
-                  to="/list"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-amberRed hover:bg-darkWood text-white font-bold py-3.5 px-5 rounded-xl shadow-md transition-colors"
-                >
-                  前往挑選商品訂購
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth="2.5"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </Link>
-                <Link
-                  to="/process"
-                  className="w-full inline-flex items-center justify-center text-xs font-bold text-darkWood/65 hover:text-amberRed py-2 transition-colors"
-                >
-                  ← 返回訂購流程與常見問題
-                </Link>
-              </div>
             </div>
           </div>
         </aside>
@@ -263,6 +239,31 @@ export default function DeliveryCalculator() {
           ))}
         </ul>
       </section>
+
+      {/* 底部行動按鈕區（置於配送須知與說明下方） */}
+      <div className="max-w-md mx-auto pt-2 space-y-3 text-center">
+        <Link
+          to="/list"
+          className="w-full inline-flex items-center justify-center gap-2 bg-amberRed hover:bg-darkWood text-white font-bold py-4 px-6 rounded-xl shadow-md transition-colors"
+        >
+          前往挑選商品訂購
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            strokeWidth="2.5"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </Link>
+        <Link
+          to="/process"
+          className="inline-flex items-center justify-center text-sm font-bold text-darkWood/65 hover:text-amberRed py-1 transition-colors"
+        >
+          ← 返回訂購流程與常見問題
+        </Link>
+      </div>
     </div>
   );
 }
