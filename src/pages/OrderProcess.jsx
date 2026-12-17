@@ -38,9 +38,9 @@ const OrderProcess = ({ navigateTo }) => {
         { 
             category: "🚚 配送與取貨", 
             items: [
-                { q: "運費如何計算？", a: "臺北市與新北市：商品金額滿 $5,000 元（不含掃帚租押金）享免運；未達門檻則酌收 $350 元運費。外縣市：目前受限於物流品質，暫不提供宅配，需由顧客配合自取。" }, 
+                { q: "運費如何計算？", a: "所有專車配送訂單皆無免運門檻，統一依「收件行政區」與「交貨／搬運方式」透明計價（出貨起點：新北市三重區）。雙北固定區單趟 NT$300～NT$600；部分遠距行政區與非雙北外縣市採專人另行報價。您可透過「雙北專車配送運費試算器」即時查詢；若選擇門市自取則免運費。" }, 
                 { q: "可以指定精準的送達時間嗎？", a: "可選擇時段，但受路況影響，建議將收貨時間設定在活動開始前 1-2 小時，保留彈性緩衝。" },
-                { q: "送貨司機可以幫我送到樓上或是進入會場嗎？", a: "由於專車配送行程較為緊湊且現場人力有限，司機服務範圍以「一樓大門口」或「會場外」面交為限，無法協助搬運上樓或進入會場內部。建議您預先安排現場工作人員或親友於約定時間協助接應。感謝您的體諒！🍡" }
+                { q: "送貨司機可以幫我送到樓上或是進入會場嗎？", a: "預設為「一樓／平面點交」（不含等候與搬運）。如需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起（實際金額依配送平台系統顯示為準）。" }
             ] 
         },
         { 
@@ -59,7 +59,7 @@ const OrderProcess = ({ navigateTo }) => {
                 { q: "什麼時間點收貨最合適？", a: "強烈建議將收貨時間設定在宴客開始前 2 小時，並請婚企人員協助先存放在冷藏環境。" },
                 // 💡 顧問修正：新增關於婚禮為什麼需要雙收貨人的 FAQ
                 { q: "為什麼婚宴訂單需要提供兩位收貨人的聯絡資訊？", a: "婚宴當日新人行程緊湊且現場環境較為嘈雜，常有漏接物流電話的情況。為確保糖葫蘆能在指定時間順利送達，避免延誤您的流程，我們強烈建議提供兩位現場代收親友（如：伴郎、總召或工作人員）的聯絡電話，讓您能安心享受專屬於您的美好時刻！🍡" },
-                { q: "送貨司機可以幫我送到樓上或是進入宴客廳嗎？", a: "由於專車配送行程較為緊湊且現場人力有限，司機服務範圍以「一樓大門口」或「會場外」面交為限，無法協助搬運上樓或進入宴客廳內部。建議您預先安排現場工作人員或親友於約定時間協助接應。感謝您的體諒！🍡" }
+                { q: "送貨司機可以幫我送到樓上或是進入宴客廳嗎？", a: "預設為「一樓／平面點交」（不含等候與搬運）。若需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起（實際金額依配送平台系統顯示為準）；也建議事先安排現場親友或婚企人員接應。" }
             ] 
         }
     ];
@@ -131,12 +131,24 @@ const OrderProcess = ({ navigateTo }) => {
                     </div>
                     <div className="space-y-5">
                         <div>
-                            <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>雙北地區專車配送</h4>
-                            <p className="text-sm text-gray-700 pl-3.5">商品小計滿 <span className="font-bold text-amberRed">NT$5,000 （不含掃帚租押金）</span> 享免運。<br/>未達門檻酌收 NT$350 運費。</p>
+                            <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>雙北專車配送（依行政區計價）</h4>
+                            <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">本服務無免運門檻，運費統一以「雙北專車配送運費試算器」金額為準（出貨起點：新北市三重區）。<br/>預設為一樓／平面點交；如需司機協助搬運上樓可加購（有電梯 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起、4–6 樓 +NT$210 起）。</p>
                         </div>
                         <div>
-                            <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>外縣市地區</h4>
-                            <p className="text-sm text-gray-700 pl-3.5">為確保糖衣脆度，目前暫無宅配，需配合商家時間地點進行自取。</p>
+                            <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>外縣市與遠距地區</h4>
+                            <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">可選擇「門市自取（免運）」，或選擇「專車配送 → 其他縣市／遠距行政區」，下單後由專人依完整地址與車況另行報價。</p>
+                        </div>
+                        <div className="pt-1">
+                            <button
+                                type="button"
+                                onClick={() => navigateTo('/delivery-calculator')}
+                                className="w-full inline-flex items-center justify-center gap-2 bg-darkWood hover:bg-amberRed text-white font-bold text-sm py-3 px-5 rounded-xl shadow-sm transition-colors"
+                            >
+                                🚚 開啟雙北專車配送運費試算器
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </button>
                         </div>
                     </div>
                 </div>

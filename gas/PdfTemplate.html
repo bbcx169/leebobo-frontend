@@ -104,19 +104,48 @@
     </div>
 
     <div class="section-title">交貨方式</div>
-    <div class="delivery-badge <?= isLocked ? 'badge-pickup' : 'badge-delivery' ?>">
-      <?= isLocked ? '🏪 門市自取' : '🚚 專車配送' ?>
+    <div>
+      <span class="delivery-badge <?= isLocked ? 'badge-pickup' : 'badge-delivery' ?>">
+        <?= isLocked ? '🏪 門市自取' : '🚚 雙北專車配送' ?>
+      </span>
+      <? if (!isLocked && handlingSummary) { ?>
+        <span class="delivery-badge" style="background-color: #FAF7F2; color: #3E2723; border: 1px solid #E6D5C3; margin-left: 6px;">
+          <?= handlingSummary ?>
+        </span>
+      <? } ?>
+      <? if (isQuoteRequired) { ?>
+        <span class="delivery-badge" style="background-color: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; margin-left: 6px;">
+          運費待報價
+        </span>
+      <? } ?>
     </div>
+    <? if (isLargeAreaWarning) { ?>
+      <div style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; background-color: #FEF3C7; border: 1px solid #FCD34D; color: #92400E; font-size: 12px; line-height: 1.5;">
+        ⚠️ 此行政區幅員較大，若實際收件點位於山區、靠海或邊界地段，將於確認訂單前另行核對報價。
+      </div>
+    <? } ?>
+    <? if (isQuoteRequired) { ?>
+      <div style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; background-color: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 12px; line-height: 1.5;">
+        ℹ️ 本筆訂單運費為「另行報價」，將於確認完整地址與即時車況後，由專人透過 LINE 提供正式運費報價。
+      </div>
+    <? } ?>
 
     <div class="section-title">活動資訊</div>
     <table class="info-table">
       <tr><td class="label">活動類型</td><td class="value"><?= data.eventType ?></td></tr>
       <tr><td class="label">活動日期</td><td class="value"><?= data.eventDate || '未填寫' ?></td></tr>
       <tr><td class="label"><?= isLocked ? '取貨時間' : '收貨時間' ?></td><td class="value"><?= data.eventTime || '未填寫' ?></td></tr>
+      <? if (!isLocked && shippingDisplayName) { ?>
+        <tr><td class="label">出貨起點</td><td class="value"><?= originDisplay ?></td></tr>
+        <tr><td class="label">收件區域</td><td class="value"><?= shippingDisplayName ?></td></tr>
+      <? } ?>
       <? if (locationName) { ?>
         <tr><td class="label"><?= isLocked ? '取貨地點' : '地點名稱' ?></td><td class="value"><?= locationName ?></td></tr>
       <? } ?>
       <tr><td class="label"><?= isLocked ? '取貨地址' : '配送地址' ?></td><td class="value"><?= fullAddress ?></td></tr>
+      <? if (!isLocked && handlingTitle) { ?>
+        <tr><td class="label">交貨／搬運</td><td class="value"><?= handlingTitle ?></td></tr>
+      <? } ?>
     </table>
 
     <div class="section-title">聯絡資訊</div>
@@ -158,13 +187,23 @@
           </tr>
         <? } ?>
         <tr>
-          <td style="padding: 6px 0; color: #666666; font-size: 13px;">配送運費</td>
-          <td style="padding: 6px 0; text-align: right; color: #666666; font-size: 13px;">NT$ <?= (data.shippingFee || 0).toLocaleString() ?></td>
+          <td style="padding: 6px 0; color: #666666; font-size: 13px;">
+            配送運費
+            <? if (shippingSubNote) { ?>
+              <div style="font-size: 11px; color: #888888; margin-top: 2px;"><?= shippingSubNote ?></div>
+            <? } ?>
+          </td>
+          <td style="padding: 6px 0; text-align: right; color: <?= isQuoteRequired ? '#475569' : '#666666' ?>; font-size: 13px; font-weight: <?= isQuoteRequired ? 'bold' : 'normal' ?>;"><?= shippingAmountText ?></td>
         </tr>
         <tr>
-          <td style="padding: 15px 0 0 0; color: #3E2723; font-size: 16px; font-weight: bold; border-top: 1px solid #E6D5C3; margin-top: 10px;">預估總金額</td>
+          <td style="padding: 15px 0 0 0; color: #3E2723; font-size: 16px; font-weight: bold; border-top: 1px solid #E6D5C3; margin-top: 10px;"><?= isConfirmedShipping ? '訂單總金額' : '預估總金額' ?></td>
           <td style="padding: 15px 0 0 0; text-align: right; color: #A52A2A; font-size: 20px; font-weight: bold; border-top: 1px solid #E6D5C3; margin-top: 10px;">
-            NT$ <?= (data.totalAmount || 0).toLocaleString() ?>
+            <?= totalAmountText ?>
+            <? if (isQuoteRequired && handlingFee > 0) { ?>
+              <div style="font-size: 11px; color: #475569; font-weight: normal; margin-top: 3px;">搬運另計 +NT$<?= handlingFee ?> 起</div>
+            <? } else if (!isLocked && !isConfirmedShipping && handlingFee > 0) { ?>
+              <div style="font-size: 11px; color: #888888; font-weight: normal; margin-top: 3px;">含預估搬運費（實際金額以確認後為準）</div>
+            <? } ?>
           </td>
         </tr>
       </table>
@@ -173,7 +212,7 @@
     <div class="section-title">訂購需知</div>
     <div class="summary-box" style="line-height: 1.6; font-size: 14px; color: #3E2723;">
       親愛的顧客您好：為了確保您的訂單能順利處理，建議您在下單前詳讀官網中的 
-      <a href="https://bbcx169.github.io/leebobo-frontend/process" class="faq-link">訂購流程與常見問題 (FAQ)</a>。
+      <a href="https://www.leebobo.com/process" class="faq-link">訂購流程與常見問題 (FAQ)</a>。
       裡面整理了關於配送、訂單修改及常見疑問的說明，希望能幫助您擁有更流暢的訂購體驗，謝謝您的支持！
     </div>
 

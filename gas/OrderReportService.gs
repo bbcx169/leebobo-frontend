@@ -180,6 +180,10 @@ function buildOrderReportRow(data, pdfDownloadUrl) {
   const itemDetails = formatCartItemsForSheet(cart, data.itemsList);
   const now = new Date();
 
+  const shippingCellValue = isOrderQuoteRequiredServer(data)
+    ? '另行報價'
+    : (Number(data.shippingFee) || 0);
+
   return [
     now,
     '已同步',
@@ -190,7 +194,7 @@ function buildOrderReportRow(data, pdfDownloadUrl) {
     data.eventDate || '',
     data.eventTime || '',
     data.eventType || '',
-    data.deliveryCity || '',
+    data.shippingDisplayName || data.deliveryCity || '',
     data.locationName || data.eventLocation || '',
     data.specificDetails || '',
     data.ordererName || '',
@@ -204,7 +208,7 @@ function buildOrderReportRow(data, pdfDownloadUrl) {
     Number(data.candyTotal) || 0,
     Number(data.broomRent) || 0,
     Number(data.broomDeposit) || 0,
-    Number(data.shippingFee) || 0,
+    shippingCellValue,
     Number(data.totalAmount) || 0,
     pdfDownloadUrl || data.pdfDownloadUrl || '',
     data.notes || '',

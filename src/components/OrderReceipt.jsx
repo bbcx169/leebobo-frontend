@@ -2,31 +2,43 @@
 
 import React from 'react';
 import { parseSpecificDetails } from '../utils/orderDetails';
+import {
+  ORIGIN_DISPLAY,
+  LARGE_AREA_WARNING_TEXT,
+  isPickupOrder,
+  isQuoteRequiredOrder,
+  isLargeAreaWarningOrder,
+  formatOrderShippingText
+} from '../config/deliveryPricing';
 
 const OrderReceipt = ({ order, products }) => {
-  // 防呆：若無資料則不渲染
   if (!order || !order.payload) return null;
 
   const p = order.payload;
-  const { 
-    cart, 
-    candyQty, 
-    broomQty, 
-    candySubtotal, 
-    broomRent, 
-    broomDeposit, 
-    shippingFee, 
+  const {
+    cart,
+    candyQty,
+    broomQty,
+    candySubtotal,
+    broomRent,
+    broomDeposit,
     totalPrice,
-    orderNumber 
+    orderNumber
   } = order;
 
-  // 處理時間格式：將 HH:mm:ss 轉換為 HH:mm (不顯示秒數)
   const displayTime = p.orderTime ? p.orderTime.split(':').slice(0, 2).join(':') : '';
+  const isPickup = isPickupOrder(p);
+  const isQuoteRequired = isQuoteRequiredOrder(p);
+  const isLargeArea = isLargeAreaWarningOrder(p);
+  const shippingDisplay = formatOrderShippingText(p);
+  const handlingFee = Number(p.handlingFee) || 0;
+  const isConfirmedShipping = p.shippingStatus === 'confirmed';
 
-  // 判斷是否為自取
-  const isLocked = p.deliveryCity === '自取' || p.deliveryCity === 'pickup';
+  const resolvedTotal =
+    totalPrice !== undefined && totalPrice !== null
+      ? Number(totalPrice)
+      : Number(p.totalAmount) || 0;
 
-  // 💡 顧問優化：統一處理「未提供」顯示的工具函數
   const renderDetailRow = (label, value) => (
     <React.Fragment>
       <span className="text-darkWood/60 font-medium">{label}</span>
@@ -38,14 +50,13 @@ const OrderReceipt = ({ order, products }) => {
 
   const { address: detailAddress, locationName: locationText } = parseSpecificDetails(p.specificDetails);
 
-  // 💡 雙代收人拆解邏輯
   const isWedding = p.eventType === '浪漫婚禮 / 喜宴';
   const names = p.recipientName ? p.recipientName.split(' / ') : [];
   const phones = p.recipientPhone ? p.recipientPhone.split(' / ') : [];
 
   return (
     <div className="bg-white p-6 md:p-8 rounded-2xl border border-warmWood/30 shadow-sm space-y-6 text-sm animate-[fadeIn_0.5s_ease-out]">
-      
+
       {/* 標頭區塊 */}
       <div className="text-center border-b border-warmWood/20 pb-6 mb-2">
         <h2 className="text-3xl md:text-4xl font-bold text-amberRed mb-4 tracking-widest font-serif">
@@ -61,7 +72,7 @@ const OrderReceipt = ({ order, products }) => {
         </div>
       </div>
 
-      {/* 💡 顧問新增：交貨方式區塊 (位於活動資訊上方) */}
+      {/* 交貨方式區塊 */}
       <div className="space-y-3 pt-2">
         <h3 className="text-base font-bold text-amberRed border-b border-warmWood/20 pb-2 flex items-center gap-2">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -69,17 +80,40 @@ const OrderReceipt = ({ order, products }) => {
           </svg>
           交貨方式
         </h3>
-        <div className="pt-1">
-          {isLocked ? (
+        <div className="pt-1 flex flex-wrap items-center gap-2">
+          {isPickup ? (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 text-orange-600 border border-orange-200 rounded-lg text-sm font-bold shadow-sm">
               🏪 門市自取
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 border border-blue-200 rounded-lg text-sm font-bold shadow-sm">
-              🚚 專車配送
-            </span>
+            <>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 border border-blue-200 rounded-lg text-sm font-bold shadow-sm">
+                🚚 雙北專車配送
+              </span>
+              {p.handlingSummary && (
+                <span className="inline-flex items-center px-3 py-1.5 bg-creamBg text-darkWood border border-warmWood/30 rounded-lg text-xs font-bold">
+                  {p.handlingSummary}
+                </span>
+              )}
+              {isQuoteRequired && (
+                <span className="inline-flex items-center px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold">
+                  運費待報價
+                </span>
+              )}
+            </>
           )}
         </div>
+
+        {!isPickup && isLargeArea && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed font-medium">
+            ⚠️ {LARGE_AREA_WARNING_TEXT}
+          </div>
+        )}
+        {!isPickup && isQuoteRequired && (
+          <div className="p-3 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-xs leading-relaxed font-medium">
+            ℹ️ 此筆訂單運費為「另行報價」，將於確認完整地址與即時車況後，由專人透過 LINE 提供正式運費報價。
+          </div>
+        )}
       </div>
 
       {/* 區塊 1：活動資訊 */}
@@ -90,11 +124,11 @@ const OrderReceipt = ({ order, products }) => {
           </svg>
           活動資訊
         </h3>
-        <div className="grid grid-cols-[80px_1fr] gap-y-2">
+        <div className="grid grid-cols-[88px_1fr] gap-y-2">
           {renderDetailRow('活動類型', p.eventType)}
           {renderDetailRow('活動日期', p.eventDate)}
-          
-          {isLocked ? (
+
+          {isPickup ? (
             <>
               {renderDetailRow('取貨時間', '需配合商家時間地點自取')}
               {renderDetailRow('取貨地址', '需配合商家時間地點自取')}
@@ -102,8 +136,11 @@ const OrderReceipt = ({ order, products }) => {
           ) : (
             <>
               {renderDetailRow('收貨時間', p.eventTime)}
+              {p.shippingDisplayName && renderDetailRow('出貨起點', ORIGIN_DISPLAY)}
+              {p.shippingDisplayName && renderDetailRow('收件區域', p.shippingDisplayName)}
               {renderDetailRow('地點名稱', locationText)}
               {renderDetailRow('配送地址', detailAddress)}
+              {p.handlingTitle && renderDetailRow('交貨／搬運', p.handlingTitle)}
             </>
           )}
         </div>
@@ -117,20 +154,19 @@ const OrderReceipt = ({ order, products }) => {
           </svg>
           聯絡資訊
         </h3>
-        <div className="grid grid-cols-[80px_1fr] gap-y-2">
+        <div className="grid grid-cols-[88px_1fr] gap-y-2">
           {renderDetailRow('訂購人', `${p.ordererName || '未提供'} (${p.ordererPhone || '未提供'})`)}
           {renderDetailRow('電子信箱', p.ordererEmail)}
-          
-          {/* 💡 根據模式切換收貨人顯示 */}
+
           {isWedding ? (
             <>
               {renderDetailRow('收貨人 1', names[0] ? `${names[0]} (${phones[0]})` : '未提供')}
               {renderDetailRow('收貨人 2', names[1] ? `${names[1]} (${phones[1]})` : '未提供')}
             </>
           ) : (
-            renderDetailRow(isLocked ? '取貨人' : '收貨人', `${p.recipientName || '未提供'} (${p.recipientPhone || '未提供'})`)
+            renderDetailRow(isPickup ? '取貨人' : '收貨人', `${p.recipientName || '未提供'} (${p.recipientPhone || '未提供'})`)
           )}
-          
+
           {renderDetailRow('備註', p.notes)}
         </div>
       </div>
@@ -139,8 +175,8 @@ const OrderReceipt = ({ order, products }) => {
       <div className="space-y-3 bg-creamBg/50 p-4 rounded-xl border border-warmWood/20">
         <h3 className="text-base font-bold text-darkWood border-b border-warmWood/20 pb-2">購買項目</h3>
         <div className="space-y-2">
-          {Object.entries(cart || {}).filter(([id, q]) => parseInt(id) !== 5 && q > 0).map(([id, q]) => {
-            const product = products.find(prod => prod.id === parseInt(id));
+          {Object.entries(cart || {}).filter(([id, q]) => parseInt(id, 10) !== 5 && q > 0).map(([id, q]) => {
+            const product = products.find(prod => prod.id === parseInt(id, 10));
             if (!product) return null;
             return (
               <div key={id} className="flex justify-between text-darkWood font-medium">
@@ -150,13 +186,13 @@ const OrderReceipt = ({ order, products }) => {
             );
           })}
         </div>
-        
+
         <div className="border-t border-warmWood/20 pt-3 mt-3 space-y-2">
           <div className="flex justify-between text-darkWood/70 text-xs">
             <span>商品小計 ({candyQty} 支)</span>
             <span>NT$ {candySubtotal?.toLocaleString()}</span>
           </div>
-          
+
           {broomQty > 0 && (
             <>
               <div className="flex justify-between text-darkWood/70 text-xs">
@@ -169,20 +205,53 @@ const OrderReceipt = ({ order, products }) => {
               </div>
             </>
           )}
-          
-          <div className="flex justify-between text-darkWood/70 text-xs">
-            <span>配送運費</span>
-            <span>NT$ {shippingFee?.toLocaleString()}</span>
+
+          <div className="flex justify-between items-start gap-2 text-darkWood/70 text-xs">
+            <div>
+              <span>配送運費</span>
+              {shippingDisplay.subText && (
+                <span className="block text-[11px] text-darkWood/55 mt-0.5">{shippingDisplay.subText}</span>
+              )}
+            </div>
+            <span className={isQuoteRequired ? 'font-bold text-slate-700 shrink-0' : 'shrink-0'}>
+              {shippingDisplay.amountText}
+            </span>
           </div>
-          
-          <div className="flex justify-between text-darkWood font-bold text-lg pt-3 mt-3 border-t border-warmWood/30">
-            <span>預估總金額</span>
-            <span className="text-amberRed">NT$ {totalPrice?.toLocaleString()}</span>
+
+          <div className="flex justify-between items-end text-darkWood font-bold text-lg pt-3 mt-3 border-t border-warmWood/30 gap-2">
+            <span>{isConfirmedShipping ? '訂單總金額' : '預估總金額'}</span>
+            <div className="text-right">
+              {isQuoteRequired ? (
+                <>
+                  <span className="text-amberRed">
+                    NT$ {resolvedTotal.toLocaleString()}
+                    <span className="text-sm text-slate-600 ml-1">＋ 運費另報</span>
+                  </span>
+                  {handlingFee > 0 && (
+                    <span className="block text-[11px] font-medium text-slate-600 mt-0.5">
+                      搬運另計 +NT${handlingFee} 起
+                    </span>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span className="text-amberRed">
+                    NT$ {resolvedTotal.toLocaleString()}
+                    {!isConfirmedShipping && !isPickup && handlingFee > 0 ? ' 起' : ''}
+                  </span>
+                  {!isConfirmedShipping && !isPickup && handlingFee > 0 && (
+                    <span className="block text-[11px] font-medium text-darkWood/55 mt-0.5">
+                      含預估搬運費（實際金額以確認後為準）
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 💡 區塊 4：訂購需知 (新增) */}
+      {/* 區塊 4：訂購需知 */}
       <div className="space-y-3 pt-2">
         <h3 className="text-base font-bold text-amberRed border-b border-warmWood/20 pb-2 flex items-center gap-2">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -192,9 +261,9 @@ const OrderReceipt = ({ order, products }) => {
         </h3>
         <div className="bg-creamBg/50 p-4 rounded-xl border border-warmWood/20 text-darkWood/80 leading-relaxed text-sm">
           親愛的顧客您好：為了確保您的訂單能順利處理，建議您在下單前詳讀官網中的{' '}
-          <a 
-            href="https://bbcx169.github.io/leebobo-frontend/process" 
-            target="_blank" 
+          <a
+            href="https://www.leebobo.com/process"
+            target="_blank"
             rel="noopener noreferrer"
             className="text-amberRed underline font-bold hover:text-amberRed/80 transition-colors"
           >

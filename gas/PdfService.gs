@@ -2,22 +2,19 @@
  * ==========================================
  * 李伯伯糖葫蘆 - PDF 處理服務 (PdfService.gs)
  * ==========================================
- * 此檔案負責將訂單資料進行前置處理（計算數量、判斷地址等），
+ * 此檔案負責將訂單資料進行前置處理（計算數量、判斷地址與運費狀態等），
  * 並將變數注入 HTML 模板 (PdfTemplate.html) 生成 PDF 檔案 (Blob)。
  */
 
 const PdfService = {
-  // 根據訂單資料生成 PDF Blob
   generateOrderPdfBlob: function(data) {
     const cart = data.cart || {};
-    let itemsHtml = ''; 
-    let candyQty = 0; 
+    let itemsHtml = '';
+    let candyQty = 0;
     let broomQty = 0;
-    
-    // 1. 處理商品明細與數量計算
+
     for (let id in cart) {
       if (cart[id] > 0 && id !== '5') {
-        // 從 EnvConfig.gs 取得產品資訊
         const product = PRODUCTS[id];
         if (product) {
           itemsHtml += `
@@ -32,33 +29,34 @@ const PdfService = {
           `;
           candyQty += cart[id];
         }
-      } else if (cart[id] > 0 && id === '5') { 
-        broomQty += cart[id]; 
+      } else if (cart[id] > 0 && id === '5') {
+        broomQty += cart[id];
       }
     }
 
-    // 2. 判斷交貨方式與地址邏輯
-    const isLocked = data.deliveryCity === '外縣市' || data.deliveryCity === '自取' || data.deliveryCity === 'pickup' || data.deliveryCity === 'other';
-    
-    let fullAddress = data.deliveryCity || '';
-    let locationName = ''; 
+    // 判斷是否為門市自取（非雙北「其他」專車配送不再誤判為自取）
+    const isLocked =
+      data.deliveryMethod === 'pickup' ||
+      data.deliveryCity === '自取' ||
+      data.deliveryCity === 'pickup';
 
-    // 解析特殊詳細資訊
+    let fullAddress = data.fullAddress || data.deliveryCity || '';
+    let locationName = data.locationName || '';
+
     if (data.specificDetails) {
       const lines = String(data.specificDetails).split('\n');
-      
+
       const addrLine = lines.find(l => l.startsWith('地址：') || l.startsWith('取貨地址：'));
       if (addrLine) fullAddress = addrLine.replace(/^(地址：|取貨地址：)/, '').trim();
-      
+
       const locLine = lines.find(l => l.startsWith('地點：'));
       if (locLine) locationName = locLine.replace(/^地點：/, '').trim();
     }
 
-    if (isLocked && (!fullAddress || fullAddress === '自取' || fullAddress === 'pickup')) { 
-      fullAddress = '配合商家時間地點自取'; 
+    if (isLocked && (!fullAddress || fullAddress === '自取' || fullAddress === 'pickup')) {
+      fullAddress = '配合商家時間地點自取';
     }
 
-    // 3. 處理收貨人資訊 (婚禮雙代收人邏輯)
     const isWedding = data.eventType === '浪漫婚禮 / 喜宴';
     const names = data.recipientName ? data.recipientName.split(' / ') : [];
     const phones = data.recipientPhone ? data.recipientPhone.split(' / ') : [];
@@ -73,28 +71,66 @@ const PdfService = {
       recipientHtml = `<tr><td class="label">${isLocked ? '取貨人' : '收貨人'}</td><td class="value">${data.recipientName || '未提供'} <span style="font-size:12px; color:#666;">(${data.recipientPhone || '未提供'})</span></td></tr>`;
     }
 
-    // 4. 備註與時間格式化
     const notesHtml = data.notes ? String(data.notes).replace(/\n/g, '<br/>') : '無';
     const displayTime = data.orderTime ? data.orderTime.split(':').slice(0, 2).join(':') : '';
 
-    // 5. 呼叫 HTML 模板並注入變數
+    const isQuoteRequired = !isLocked && isOrderQuoteRequiredServer(data);
+    const isConfirmedShipping = !isLocked && data.shippingStatus === 'confirmed';
+    const handlingFee = isLocked ? 0 : (Number(data.handlingFee) || 0);
+    const numericShippingFee = isLocked ? 0 : (isQuoteRequired ? null : (Number(data.shippingFee) || 0));
+
+    let shippingAmountText = 'NT$ 0';
+    let shippingSubNote = '';
+    if (isLocked) {
+      shippingAmountText = 'NT$ 0';
+      shippingSubNote = '門市自取';
+    } else if (isQuoteRequired) {
+      shippingAmountText = '另行報價';
+      shippingSubNote = handlingFee > 0 ? `搬運另計 +NT$${handlingFee} 起` : '由專人確認後報價';
+    } else if (isConfirmedShipping) {
+      shippingAmountText = `NT$ ${numericShippingFee.toLocaleString()}`;
+      shippingSubNote = '專人已確認運費';
+    } else {
+      shippingAmountText = handlingFee > 0
+        ? `NT$ ${numericShippingFee.toLocaleString()} 起`
+        : `NT$ ${numericShippingFee.toLocaleString()}`;
+      shippingSubNote = handlingFee > 0 ? `含預估搬運 +NT$${handlingFee} 起（實際依系統為準）` : '';
+    }
+
+    const totalAmountNum = Number(data.totalAmount) || 0;
+    const totalAmountText = isQuoteRequired
+      ? `NT$ ${totalAmountNum.toLocaleString()} ＋ 運費另報`
+      : (!isLocked && !isConfirmedShipping && handlingFee > 0)
+        ? `NT$ ${totalAmountNum.toLocaleString()} 起`
+        : `NT$ ${totalAmountNum.toLocaleString()}`;
+
     const template = HtmlService.createTemplateFromFile('PdfTemplate');
     template.data = data;
     template.candyQty = candyQty;
     template.broomQty = broomQty;
     template.itemsHtml = itemsHtml;
     template.isLocked = isLocked;
+    template.isQuoteRequired = isQuoteRequired;
+    template.isConfirmedShipping = isConfirmedShipping;
+    template.isLargeAreaWarning = !isLocked && data.isLargeAreaWarning === true;
+    template.originDisplay = typeof DELIVERY_ORIGIN_DISPLAY !== 'undefined' ? DELIVERY_ORIGIN_DISPLAY : '新北市三重區';
+    template.shippingDisplayName = data.shippingDisplayName || '';
+    template.handlingTitle = data.handlingTitle || '';
+    template.handlingSummary = data.handlingSummary || '';
+    template.handlingFee = handlingFee;
+    template.shippingAmountText = shippingAmountText;
+    template.shippingSubNote = shippingSubNote;
+    template.totalAmountText = totalAmountText;
     template.fullAddress = fullAddress;
     template.locationName = locationName;
     template.recipientHtml = recipientHtml;
     template.notesHtml = notesHtml;
     template.displayTime = displayTime;
 
-    // 6. 渲染並產出 PDF Blob
     const htmlOutput = template.evaluate();
     const blob = htmlOutput.getAs('application/pdf');
     blob.setName(`李伯伯糖葫蘆_訂單明細_${data.orderNumber}.pdf`);
-    
+
     return blob;
   }
 };

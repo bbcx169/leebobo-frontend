@@ -32,7 +32,8 @@ export const getMinDate = () => {
 // 訂購表單的初始空值設定
 export const initialFormData = {
   eventType: '', ordererName: '', ordererPhone: '', ordererEmail: '', recipientName: '', recipientPhone: '',
-  deliveryCity: '', weddingDate: '', weddingTime: '', weddingRestaurant: '', weddingHall: '',
+  deliveryMethod: '', deliveryCity: '', shippingCity: '', shippingDistrict: '', customOtherArea: '', handlingOptionId: 'none',
+  weddingDate: '', weddingTime: '', weddingRestaurant: '', weddingHall: '',
   weddingAddress: '', groomName: '', groomPhone: '', brideName: '', bridePhone: '',
   generalDate: '', generalTime: '', generalLocation: '', generalAddress: '', notes: ''
 };

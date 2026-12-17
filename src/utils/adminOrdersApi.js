@@ -97,13 +97,49 @@ export const searchAdminOrders = async (rawKeyword) => {
   return Array.from(resultMap.values());
 };
 
-export const updateAdminOrder = async ({ order, eventDate, eventTime, specificDetails, notes }) => {
+export const updateAdminOrder = async ({
+  order,
+  eventDate,
+  eventTime,
+  specificDetails,
+  notes,
+  confirmedShippingFee = null
+}) => {
+  const isPickup =
+    order.deliveryMethod === 'pickup' ||
+    order.deliveryCity === '自取' ||
+    order.deliveryCity === 'pickup';
+
+  const hasConfirmedFee =
+    !isPickup &&
+    confirmedShippingFee !== null &&
+    confirmedShippingFee !== '' &&
+    Number.isFinite(Number(confirmedShippingFee)) &&
+    Number(confirmedShippingFee) >= 0;
+
+  const baseSubtotal =
+    (Number(order.candyTotal) || 0) +
+    (Number(order.broomRent) || 0) +
+    (Number(order.broomDeposit) || 0);
+
+  const nextFeeFields = hasConfirmedFee
+    ? {
+        confirmedShippingFee: Number(confirmedShippingFee),
+        shippingFee: Number(confirmedShippingFee),
+        totalShippingFee: Number(confirmedShippingFee),
+        shippingStatus: 'confirmed',
+        totalAmount: baseSubtotal + Number(confirmedShippingFee)
+      }
+    : {};
+
   const gasResult = await callGasApi({
     ...order,
+    firestoreDocumentId: order.id,
     eventDate,
     eventTime,
     specificDetails,
     notes,
+    ...nextFeeFields,
     action: 'update_pdf'
   });
 
@@ -113,11 +149,16 @@ export const updateAdminOrder = async ({ order, eventDate, eventTime, specificDe
     eventTime,
     specificDetails,
     notes,
+    ...nextFeeFields,
     pdfDownloadUrl: newPdfUrl,
     isModified: true
   });
 
-  return { pdfDownloadUrl: newPdfUrl };
+  return {
+    pdfDownloadUrl: newPdfUrl,
+    sheetSynced: gasResult.sheetSynced !== false,
+    sheetError: gasResult.sheetError || ''
+  };
 };
 
 export const resendAdminOrderPdf = async ({ order, email }) => {

@@ -3,18 +3,73 @@ import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 're
 
 // 引入全站共用元件
 import Footer from './components/Footer';
+import OrderSuccess from './pages/OrderSuccess';
+
+const LAST_ORDER_STORAGE_KEY = 'leebobo_last_submitted_order';
+const CHUNK_RELOAD_KEY = 'leebobo_chunk_reloaded';
+
+const lazyWithRetry = (importer) =>
+  lazy(async () => {
+    try {
+      const mod = await importer();
+      sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      return mod;
+    } catch (error) {
+      const hasReloaded = sessionStorage.getItem(CHUNK_RELOAD_KEY) === '1';
+      if (!hasReloaded) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw error;
+    }
+  });
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error('AppErrorBoundary caught error:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-creamBg text-darkWood p-6 text-center">
+          <h2 className="text-2xl font-bold font-serif text-amberRed mb-3">畫面載入發生暫時性異常</h2>
+          <p className="text-sm text-darkWood/70 mb-6">可能是系統剛剛更新，請重新整理頁面即可恢復正常。</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-6 py-3 rounded-xl bg-amberRed text-white font-bold shadow-md hover:bg-darkWood transition-colors"
+          >
+            重新整理頁面
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // 引入所有獨立頁面組件
-const BrandStory = lazy(() => import('./pages/BrandStory'));
-const OrderProcess = lazy(() => import('./pages/OrderProcess'));
-const ContactUs = lazy(() => import('./pages/ContactUs'));
-const ProductList = lazy(() => import('./pages/ProductList'));
-const Checkout = lazy(() => import('./pages/Checkout'));
-const OrderSuccess = lazy(() => import('./pages/OrderSuccess'));
-const OrderInquiry = lazy(() => import('./pages/OrderInquiry'));
+const BrandStory = lazyWithRetry(() => import('./pages/BrandStory'));
+const OrderProcess = lazyWithRetry(() => import('./pages/OrderProcess'));
+const ContactUs = lazyWithRetry(() => import('./pages/ContactUs'));
+const ProductList = lazyWithRetry(() => import('./pages/ProductList'));
+const Checkout = lazyWithRetry(() => import('./pages/Checkout'));
+const OrderInquiry = lazyWithRetry(() => import('./pages/OrderInquiry'));
+const DeliveryCalculator = lazyWithRetry(() => import('./pages/DeliveryCalculator'));
 
 // 引入後台管理的骨架頁面
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const AdminDashboard = lazyWithRetry(() => import('./pages/AdminDashboard'));
 
 const PageLoader = () => (
   <div className="min-h-[50vh] flex items-center justify-center text-amberRed font-bold text-xl">
@@ -32,7 +87,14 @@ function AppContent() {
   // --- 全域狀態管理 ---
   const [cart, setCart] = useState({}); 
   const [alertMsg, setAlertMsg] = useState(null); 
-  const [submittedOrder, setSubmittedOrder] = useState(null); 
+  const [submittedOrder, setSubmittedOrder] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(LAST_ORDER_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
   const [isNavScrolled, setIsNavScrolled] = useState(false); 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
 
@@ -97,16 +159,27 @@ function AppContent() {
   // --- 訂單與路由跳轉邏輯 ---
   const handleOrderSuccess = (orderData) => {
     setSubmittedOrder(orderData);
-    setCart({}); 
-    navigate('/success'); 
+    try {
+      sessionStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(orderData));
+    } catch {
+      // sessionStorage 不可用時忽略
+    }
+    setCart({});
+    navigate('/success');
   };
 
-  const handleNavigate = (path) => { 
-    if (path === '/list') {
-      setSubmittedOrder(null); 
+  const handleNavigate = (path) => {
+    const normalizedPath = String(path || '/').startsWith('/') ? path : `/${path}`;
+    if (normalizedPath === '/list') {
+      setSubmittedOrder(null);
+      try {
+        sessionStorage.removeItem(LAST_ORDER_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
     }
-    navigate(path); 
-    setIsMobileMenuOpen(false); 
+    navigate(normalizedPath);
+    setIsMobileMenuOpen(false);
   };
 
   const isAdminRoute = location.pathname.startsWith('/admin');
@@ -146,7 +219,7 @@ function AppContent() {
             
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wider text-darkWood">
                 <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>品牌故事</Link>
-                <Link to="/process" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/process' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</Link>
+                <Link to="/process" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${['/process', '/delivery-calculator'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</Link>
                 <Link to="/list" onClick={() => { setSubmittedOrder(null); setIsMobileMenuOpen(false); }} className={`transition-colors duration-300 ${['/list', '/order', '/success'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>商品訂購</Link>
                 <Link to="/inquiry" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/inquiry' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂單查詢</Link>
                 <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className={`transition-colors duration-300 ${location.pathname === '/contact' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>聯絡我們</Link>
@@ -177,7 +250,7 @@ function AppContent() {
         {isMobileMenuOpen && (
             <div className="md:hidden glass-panel-light mx-4 mt-2 p-5 rounded-2xl flex flex-col space-y-4 text-center text-darkWood tracking-wider shadow-lg">
                 <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>品牌故事</Link>
-                <Link to="/process" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/process' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</Link>
+                <Link to="/process" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 border-b border-warmWood/20 ${['/process', '/delivery-calculator'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂購流程</Link>
                 <Link to="/list" onClick={() => { setSubmittedOrder(null); setIsMobileMenuOpen(false); }} className={`py-2 border-b border-warmWood/20 ${['/list', '/order', '/success'].includes(location.pathname) ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>商品訂購</Link>
                 <Link to="/inquiry" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 border-b border-warmWood/20 ${location.pathname === '/inquiry' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>訂單查詢</Link>
                 <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className={`py-2 ${location.pathname === '/contact' ? 'text-amberRed font-bold' : 'hover:text-amberRed'}`}>聯絡我們</Link>
@@ -225,6 +298,7 @@ function AppContent() {
           <Routes>
           <Route path="/" element={<BrandStory navigateTo={handleNavigate} />} />
           <Route path="/process" element={<OrderProcess navigateTo={handleNavigate} />} />
+          <Route path="/delivery-calculator" element={<DeliveryCalculator />} />
           <Route path="/contact" element={<ContactUs />} />
           {/* 💡 修正：傳入 setAlertMsg 給 ProductList */}
           <Route path="/list" element={<ProductList cart={cart} updateCart={updateCart} handleQuantityChange={handleQuantityChange} navigateTo={handleNavigate} setAlertMsg={setAlertMsg} />} />
@@ -246,8 +320,10 @@ function AppContent() {
 // --------------------------------------------------------
 export default function App() {
   return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
+    <AppErrorBoundary>
+      <BrowserRouter>
+        <AppContent />
+      </BrowserRouter>
+    </AppErrorBoundary>
   );
 }

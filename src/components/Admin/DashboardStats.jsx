@@ -1,4 +1,9 @@
 import { getPdfViewUrl } from '../../utils/pdfUrl';
+import {
+  isPickupOrder,
+  isQuoteRequiredOrder,
+  isLargeAreaWarningOrder
+} from '../../config/deliveryPricing';
 import React, { useMemo, useState, useEffect } from 'react';
 
 export default function DashboardStats({ 
@@ -267,7 +272,9 @@ export default function DashboardStats({
             ) : (
               <div className="relative border-l-4 border-amberRed/30 ml-3 md:ml-5 space-y-6 pb-6 print:border-none print:ml-0 print:space-y-0 print:grid print:grid-cols-2 print:gap-6 print:pb-0">
                 {dailyOrders.map((order, idx) => {
-                  const isPickup = order.deliveryCity === '自取' || order.eventType === '自取';
+                  const isPickup = isPickupOrder(order) || order.eventType === '自取';
+                  const isQuoteRequired = isQuoteRequiredOrder(order);
+                  const isLargeArea = isLargeAreaWarningOrder(order);
                   const isExpanded = expandedOrders[idx];
 
                   return (
@@ -292,11 +299,19 @@ export default function DashboardStats({
                         >
                           <div className="flex flex-col items-start gap-2">
                             <span className="text-amberRed font-black text-2xl tracking-wide print:text-black print:text-2xl">{order.eventTime || '未定時'}</span>
-                            {isPickup ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-100 text-orange-700 border border-orange-200 rounded-lg text-sm font-bold print:bg-transparent print:border-gray-500 print:text-black print:text-sm print:px-2 print:py-0">🏪 門市自取</span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-sm font-bold print:bg-transparent print:border-gray-500 print:text-black print:text-sm print:px-2 print:py-0">🚚 專車配送</span>
-                            )}
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {isPickup ? (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-100 text-orange-700 border border-orange-200 rounded-lg text-sm font-bold print:bg-transparent print:border-gray-500 print:text-black print:text-sm print:px-2 print:py-0">🏪 門市自取</span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-sm font-bold print:bg-transparent print:border-gray-500 print:text-black print:text-sm print:px-2 print:py-0">🚚 專車配送</span>
+                              )}
+                              {isQuoteRequired && (
+                                <span className="inline-flex items-center px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold">運費待報價</span>
+                              )}
+                              {isLargeArea && (
+                                <span className="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold">大範圍覆核</span>
+                              )}
+                            </div>
                           </div>
                           
                           <div className="flex items-center gap-4">
@@ -345,7 +360,10 @@ export default function DashboardStats({
                           <div className="mb-4 print:mb-4 print:flex-0.5 print:min-h-0">
                             <h4 className="font-bold text-gray-800 text-lg mb-1 flex items-center gap-2 print:text-base print:mb-1">
                               <svg className="w-5 h-5 text-gray-400 print:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                              <span className="hidden print:inline mr-1">📍地點：</span>{order.deliveryCity}
+                              <span className="hidden print:inline mr-1">📍地點：</span>{order.shippingDisplayName || order.deliveryCity}
+                              {!isPickup && order.handlingSummary && (
+                                <span className="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{order.handlingSummary}</span>
+                              )}
                             </h4>
                             <p className="text-base text-gray-600 bg-gray-100 p-3 rounded-lg print:bg-transparent print:p-0 print:text-black print:text-base">{order.specificDetails || '未提供詳細地點'}</p>
                           </div>

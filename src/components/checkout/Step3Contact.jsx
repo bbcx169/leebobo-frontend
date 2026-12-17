@@ -2,7 +2,7 @@ import React from 'react';
 
 const Step3Contact = ({ formData, handleFormChange, isSameAsOrderer, setIsSameAsOrderer }) => {
   // 💡 內聚邏輯：判斷是否為自取，以決定顯示「收貨人」或「取貨人」標籤
-  const isLocked = formData.deliveryCity === 'pickup';
+  const isLocked = formData.deliveryMethod === 'pickup' || formData.deliveryCity === 'pickup';
 
   return (
     <div className="space-y-6 animate-[fadeIn_0.3s_ease-out]">

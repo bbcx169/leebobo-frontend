@@ -1,6 +1,11 @@
 import { getPdfViewUrl } from '../../utils/pdfUrl';
 import React, { useState, useMemo, useRef } from 'react';
 import { parseSpecificDetails } from '../../utils/orderDetails';
+import {
+  isPickupOrder,
+  isQuoteRequiredOrder,
+  isLargeAreaWarningOrder
+} from '../../config/deliveryPricing';
 
 const parseDateParts = (dateValue) => {
   if (!dateValue) return null;
@@ -220,14 +225,19 @@ export default function OrderTable({
                 <tr><td colSpan="6" className="px-4 py-16 text-center text-gray-400 text-lg">{isSearchMode ? '沒有符合的訂單' : '目前沒有此分類的訂單紀錄'}</td></tr>
               ) : (
                 finalDisplayOrders.map(order => {
-                  const isPickup = order.deliveryCity === '自取';
+                  const isPickup = isPickupOrder(order);
+                  const isQuoteRequired = isQuoteRequiredOrder(order);
+                  const isLargeArea = isLargeAreaWarningOrder(order);
+                  const isConfirmedShipping = !isPickup && order.shippingStatus === 'confirmed';
+                  const handlingFee = !isPickup ? (Number(order.handlingFee) || 0) : 0;
                   const parsedDetails = parseSpecificDetails(order.specificDetails);
                   const cleanAddress = parsedDetails.address || String(order.specificDetails || '').split('\n')[0].trim();
-                  
-                  // 🚀 修改處：自取時直接使用擷取出的字串 (如：需配合商家時間地點自取)，不再隱藏覆寫
-                  let addressText = isPickup 
+
+                  const addressText = isPickup
                     ? (cleanAddress || '門市自取')
                     : (cleanAddress || '未提供詳細地址');
+
+                  const displayTotal = Number(order.totalPrice ?? order.totalAmount ?? 0);
 
                   return (
                     <tr key={order.orderNumber} className="hover:bg-gray-50 transition-colors group">
@@ -249,7 +259,7 @@ export default function OrderTable({
                             {order.eventDate}
                           </span>
                           {order.isModified && (
-                            <span className="bg-blue-50 text-blue-600 border border-blue-200 text-xs px-2 py-1 rounded font-bold whitespace-nowrap">已改期</span>
+                            <span className="bg-blue-50 text-blue-600 border border-blue-200 text-xs px-2 py-1 rounded font-bold whitespace-nowrap">已修改</span>
                           )}
                         </div>
                         <div className="text-sm text-gray-500 mt-1.5 font-medium">{order.eventTime || '未定時'}</div>
@@ -258,30 +268,62 @@ export default function OrderTable({
                       <td className="px-4 py-5">
                         <div className="whitespace-nowrap flex items-center gap-2 mb-1">
                           <span className="text-gray-400 text-xs bg-gray-100 px-1 rounded font-normal">訂</span>
-                          <span className="font-bold text-gray-800">{order.ordererName}</span> 
+                          <span className="font-bold text-gray-800">{order.ordererName}</span>
                           <span className="text-gray-500 text-sm">({order.ordererPhone})</span>
                         </div>
                         <div className="whitespace-nowrap flex items-center gap-2">
                           <span className="text-gray-400 text-xs bg-gray-100 px-1 rounded font-normal">收</span>
-                          <span className="font-bold text-gray-800">{order.recipientName}</span> 
+                          <span className="font-bold text-gray-800">{order.recipientName}</span>
                           <span className="text-gray-500 text-sm">({order.recipientPhone})</span>
                         </div>
                       </td>
 
                       <td className="px-4 py-5">
                         <div className="flex flex-col items-start gap-2">
-                          {isPickup ? (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 text-orange-600 border border-orange-200 rounded-lg text-sm font-bold whitespace-nowrap">🏪 門市自取</span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 border border-blue-200 rounded-lg text-sm font-bold whitespace-nowrap">🚚 專車配送</span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {isPickup ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 text-orange-600 border border-orange-200 rounded-lg text-sm font-bold whitespace-nowrap">🏪 門市自取</span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 border border-blue-200 rounded-lg text-sm font-bold whitespace-nowrap">🚚 專車配送</span>
+                            )}
+                            {isQuoteRequired && (
+                              <span className="inline-flex items-center px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold whitespace-nowrap">
+                                運費待報價
+                              </span>
+                            )}
+                            {isLargeArea && (
+                              <span className="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold whitespace-nowrap">
+                                大範圍覆核
+                              </span>
+                            )}
+                            {isConfirmedShipping && (
+                              <span className="inline-flex items-center px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold whitespace-nowrap">
+                                運費已確認
+                              </span>
+                            )}
+                          </div>
+                          {!isPickup && order.handlingSummary && (
+                            <div className="text-xs text-gray-500 font-medium">{order.handlingSummary}</div>
                           )}
                           <div className="text-sm text-gray-600 leading-relaxed line-clamp-2" title={addressText}>{addressText}</div>
                         </div>
                       </td>
 
-                      {/* ✨ 修正處：相容 Firebase 裡的 totalAmount 欄位名稱 */}
-                      <td className="px-4 py-5 text-right font-black text-gray-900 text-xl whitespace-nowrap">
-                        NT$ {(order.totalPrice || order.totalAmount)?.toLocaleString()}
+                      <td className="px-4 py-5 text-right whitespace-nowrap">
+                        <div className="font-black text-gray-900 text-xl">
+                          NT$ {displayTotal.toLocaleString()}
+                          {!isQuoteRequired && !isPickup && !isConfirmedShipping && handlingFee > 0 ? ' 起' : ''}
+                        </div>
+                        {isQuoteRequired ? (
+                          <div className="text-xs font-bold text-rose-600 mt-0.5">
+                            ＋ 運費另報{handlingFee > 0 ? `（搬運 +$${handlingFee} 起）` : ''}
+                          </div>
+                        ) : !isPickup && order.shippingFee !== undefined && order.shippingFee !== null ? (
+                          <div className="text-xs text-gray-400 mt-0.5">
+                            含運 NT$ {Number(order.shippingFee).toLocaleString()}
+                            {!isConfirmedShipping && handlingFee > 0 ? ' 起' : ''}
+                          </div>
+                        ) : null}
                       </td>
 
                       <td className="px-4 py-5 text-center sticky right-0 bg-white group-hover:bg-gray-50 transition-colors z-10 shadow-[-4px_0_10px_-3px_rgba(0,0,0,0.05)] border-l border-gray-50">

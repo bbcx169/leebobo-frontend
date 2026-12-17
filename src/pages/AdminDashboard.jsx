@@ -7,6 +7,7 @@ import AdminModals from '../components/Admin/AdminModals';
 import RevenueReport from '../components/Admin/RevenueReport';
 import NotificationSettings from '../components/Admin/NotificationSettings';
 import { products } from '../constants/data';
+import { isPickupOrder, isQuoteRequiredOrder } from '../config/deliveryPricing';
 import { onAdminAuthStateChanged, signInAdminWithEmail, signInAdminWithGoogle, signOutAdmin } from '../utils/adminAuth';
 import {
   deleteAdminOrder,
@@ -47,7 +48,8 @@ const emptyEditModal = {
   eventDate: '',
   eventTime: '',
   specificDetails: '',
-  notes: ''
+  notes: '',
+  confirmedShippingFee: ''
 };
 
 const adminQueryClient = new QueryClient({
@@ -212,8 +214,11 @@ function AdminDashboardContent() {
 
   const updateOrderMutation = useMutation({
     mutationFn: updateAdminOrder,
-    onSuccess: () => {
-      setAlertMsg('訂單資料與 PDF 已成功更新。');
+    onSuccess: (result) => {
+      const sheetNote = result?.sheetSynced === false
+        ? '（提醒：Google Sheets 同步失敗，請稍後檢查報表）'
+        : '並已同步更新 Google Sheets 報表。';
+      setAlertMsg(`訂單資料與 PDF 已成功更新，${sheetNote}`);
       setEditModal(emptyEditModal);
       invalidateAdminOrderQueries();
     },
@@ -341,12 +346,29 @@ function AdminDashboardContent() {
       return;
     }
 
+    const isEditPickup = isPickupOrder(editModal.order);
+    let confirmedShippingFee = null;
+    if (
+      !isEditPickup &&
+      editModal.confirmedShippingFee !== '' &&
+      editModal.confirmedShippingFee !== null &&
+      editModal.confirmedShippingFee !== undefined
+    ) {
+      const parsedFee = Number(editModal.confirmedShippingFee);
+      if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+        alert('確認運費請輸入大於或等於 0 的有效數字');
+        return;
+      }
+      confirmedShippingFee = Math.round(parsedFee);
+    }
+
     updateOrderMutation.mutate({
       order: editModal.order,
       eventDate: editModal.eventDate,
       eventTime: editModal.eventTime,
       specificDetails: editModal.specificDetails,
-      notes: editModal.notes
+      notes: editModal.notes,
+      confirmedShippingFee
     });
   };
 
@@ -553,7 +575,10 @@ function AdminDashboardContent() {
               eventDate: order.eventDate || '',
               eventTime: order.eventTime || '',
               specificDetails: order.specificDetails || '',
-              notes: order.notes || ''
+              notes: order.notes || '',
+              confirmedShippingFee: isPickupOrder(order) || isQuoteRequiredOrder(order)
+                ? ''
+                : String(order.confirmedShippingFee ?? order.shippingFee ?? '')
             })}
             onResendClick={(order) => setResendModal({ isOpen: true, order, email: order.ordererEmail || '' })}
             onDeleteClick={(order) => setDeleteModal({ isOpen: true, order, confirmText: '' })}

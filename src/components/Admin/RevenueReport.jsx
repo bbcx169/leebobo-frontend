@@ -1,9 +1,8 @@
 import React, { useCallback, useState, useEffect } from 'react';
-// ✨ 1. 引入 Firebase 相關方法
 import { db } from '../../utils/firebase';
 import { collection, getDocs } from 'firebase/firestore';
+import { isQuoteRequiredOrder, getResolvedShippingFeeNumber } from '../../config/deliveryPricing';
 
-// 產品對照表 (用於計算排行)
 const PRODUCTS = {
   '1': { name: '蕃茄 (小/喜糖)', price: 20 },
   '2': { name: '蕃茄蜜餞 (小/喜糖)', price: 25 },
@@ -15,13 +14,7 @@ const PRODUCTS = {
   '8': { name: '鳥梨 (經典)', price: 60 }
 };
 
-/**
- * RevenueReport - 營收報表組件 (Firebase 版本)
- */
 export default function RevenueReport() {
-  // ==========================================
-  // 1. 狀態管理
-  // ==========================================
   const [targetMonth, setTargetMonth] = useState(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -30,9 +23,6 @@ export default function RevenueReport() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // ==========================================
-  // 2. ✨ 從 Firebase 取得資料並在前端計算報表
-  // ==========================================
   const fetchReport = useCallback(async (month) => {
     setIsLoading(true);
     setError(null);
@@ -42,29 +32,31 @@ export default function RevenueReport() {
 
       let actualRevenue = 0;
       let totalDeposit = 0;
-      let flavorCounts = {};
+      const flavorCounts = {};
       let matchedOrdersCount = 0;
+      let pendingQuoteCount = 0;
 
       querySnapshot.forEach((doc) => {
         const order = doc.data();
-        
-        // 篩選出「活動日期」開頭符合目標月份的訂單 (例如 "2026-05")
+
         if (order.eventDate && order.eventDate.startsWith(month)) {
           matchedOrdersCount++;
 
-          // 計算金額
-          const candySub = Number(order.candyTotal) || 0; 
-          const bRent = Number(order.broomRent) || 0;    
+          const candySub = Number(order.candyTotal) || 0;
+          const bRent = Number(order.broomRent) || 0;
           const bDep = Number(order.broomDeposit) || 0;
-          const ship = Number(order.shippingFee) || 0;
+          const isPendingQuote = isQuoteRequiredOrder(order);
+          if (isPendingQuote) {
+            pendingQuoteCount++;
+          }
+          const ship = isPendingQuote ? 0 : (getResolvedShippingFeeNumber(order) || 0);
 
           actualRevenue += (candySub + bRent + ship);
           totalDeposit += bDep;
 
-          // 計算商品口味銷量
           if (order.cart) {
             Object.entries(order.cart).forEach(([id, qty]) => {
-              if (id !== '5' && qty > 0) { 
+              if (id !== '5' && qty > 0) {
                 const flavorName = PRODUCTS[id] ? PRODUCTS[id].name : `口味_${id}`;
                 flavorCounts[flavorName] = (flavorCounts[flavorName] || 0) + qty;
               }
@@ -73,18 +65,17 @@ export default function RevenueReport() {
         }
       });
 
-      // 將口味統計轉換為陣列並排序 (由高到低)
       const sortedFlavors = Object.keys(flavorCounts)
         .sort((a, b) => flavorCounts[b] - flavorCounts[a])
         .map(name => ({ name, count: flavorCounts[name] }));
 
-      // 更新畫面資料
-      setReportData({ 
-        targetMonth: month, 
-        actualRevenue, 
-        totalDeposit, 
-        orderCount: matchedOrdersCount, 
-        flavorStats: sortedFlavors 
+      setReportData({
+        targetMonth: month,
+        actualRevenue,
+        totalDeposit,
+        orderCount: matchedOrdersCount,
+        pendingQuoteCount,
+        flavorStats: sortedFlavors
       });
 
     } catch (err) {
@@ -95,23 +86,17 @@ export default function RevenueReport() {
     }
   }, []);
 
-  // 初始載入
   useEffect(() => {
     fetchReport(targetMonth);
   }, [fetchReport, targetMonth]);
 
-  // 處理月份變更
   const handleMonthChange = (e) => {
-    const newMonth = e.target.value;
-    setTargetMonth(newMonth);
+    setTargetMonth(e.target.value);
   };
 
-  // ==========================================
-  // 3. 渲染 UI
-  // ==========================================
   return (
     <div className="space-y-8 animate-fadeIn">
-      
+
       {/* 標題與月份選擇區 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
@@ -120,8 +105,8 @@ export default function RevenueReport() {
         </div>
         <div className="flex items-center gap-4 bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
           <span className="pl-4 font-bold text-gray-400 uppercase text-xs tracking-widest">查詢月份</span>
-          <input 
-            type="month" 
+          <input
+            type="month"
             value={targetMonth}
             onChange={handleMonthChange}
             className="px-4 py-2 bg-creamBg rounded-xl font-bold text-darkWood border-none focus:ring-2 focus:ring-amberRed"
@@ -142,7 +127,7 @@ export default function RevenueReport() {
         <>
           {/* 財務統計卡片區 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
+
             {/* 實際營收 */}
             <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-all">
               <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-8 -mt-8 transition-all group-hover:scale-110"></div>
@@ -151,6 +136,11 @@ export default function RevenueReport() {
                 NT$ {reportData.actualRevenue.toLocaleString()}
               </h3>
               <p className="text-xs text-gray-400 font-medium">含糖葫蘆、掃帚租金與運費</p>
+              {reportData.pendingQuoteCount > 0 && (
+                <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-3">
+                  ⚠️ 本月尚有 {reportData.pendingQuoteCount} 筆「運費待報價」訂單（未定價運費暫以 NT$0 計）
+                </p>
+              )}
             </div>
 
             {/* 代收押金 */}
@@ -170,7 +160,7 @@ export default function RevenueReport() {
               <h3 className="text-3xl font-black text-blue-600 mb-1">
                 {reportData.orderCount} <span className="text-lg">筆</span>
               </h3>
-              <p className="text-xs text-gray-400 font-medium">該月份已完成之活動總數</p>
+              <p className="text-xs text-gray-400 font-medium">該月份活動訂單總數</p>
             </div>
           </div>
 
@@ -182,21 +172,20 @@ export default function RevenueReport() {
                 Product Statistics
               </div>
             </div>
-            
+
             <div className="p-8">
               {reportData.flavorStats.length > 0 ? (
                 <div className="space-y-8">
                   {reportData.flavorStats.map((stat, index) => {
-                    // 計算長條圖比例 (以排行第一名為 100%)
                     const maxCount = reportData.flavorStats[0].count;
                     const percentage = maxCount > 0 ? (stat.count / maxCount) * 100 : 0;
-                    
+
                     return (
                       <div key={stat.name} className="relative group">
                         <div className="flex justify-between items-end mb-3">
                           <div className="flex items-center gap-4">
                             <span className={`w-8 h-8 flex items-center justify-center rounded-xl text-sm font-black ${
-                              index === 0 ? 'bg-amberRed text-white' : 
+                              index === 0 ? 'bg-amberRed text-white' :
                               index === 1 ? 'bg-orange-400 text-white' :
                               index === 2 ? 'bg-amber-400 text-white' : 'bg-gray-100 text-gray-400'
                             }`}>
@@ -208,11 +197,9 @@ export default function RevenueReport() {
                             {stat.count} <span className="text-xs text-gray-400 font-bold uppercase">支</span>
                           </span>
                         </div>
-                        
-                        {/* 背景軌道 */}
+
                         <div className="h-3 w-full bg-gray-50 rounded-full overflow-hidden border border-gray-100">
-                          {/* 動態長條圖 */}
-                          <div 
+                          <div
                             className={`h-full rounded-full transition-all duration-1000 ease-out ${
                               index === 0 ? 'bg-amberRed' : 'bg-amberRed/30'
                             }`}
@@ -231,7 +218,6 @@ export default function RevenueReport() {
               )}
             </div>
 
-            {/* 頁尾提醒 */}
             <div className="bg-creamBg/30 p-6 text-center border-t border-gray-50">
               <p className="text-xs text-gray-400 font-bold tracking-wide">
                 💡 提示：本報表數據已直接由 Firebase 資料庫即時運算產生。
