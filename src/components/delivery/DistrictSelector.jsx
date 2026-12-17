@@ -2,10 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { filterDistricts } from '../../config/deliveryPricing';
 
 const CITY_FILTERS = [
-  { id: 'all', label: '全部 (41)' },
   { id: '臺北市', label: '臺北市 (12)' },
   { id: '新北市', label: '新北市 (29)' },
-  { id: '其他', label: '其他' }
+  { id: '其他', label: '其他' },
+  { id: 'all', label: '全部 (41)' }
 ];
 
 export default function DistrictSelector({
@@ -16,21 +16,32 @@ export default function DistrictSelector({
   onCustomOtherAreaChange,
   compact = false
 }) {
-  const [cityFilter, setCityFilter] = useState('all');
+  // 預設顯示目前選中區所屬縣市分頁（未選時預設新北市），縮短初始版面高度
+  const [cityFilter, setCityFilter] = useState(() => {
+    if (selectedCity === '臺北市' || selectedCity === '新北市' || selectedCity === '其他') {
+      return selectedCity;
+    }
+    return '新北市';
+  });
   const [searchQuery, setSearchQuery] = useState('');
 
+  const trimmedQuery = searchQuery.trim();
+
+  // 有輸入搜尋文字時跨全部縣市與外縣市關鍵字搜尋，不需手動切換分頁
+  const effectiveCityFilter = trimmedQuery ? 'all' : cityFilter;
+
   const filtered = useMemo(
-    () => filterDistricts({ cityFilter, searchQuery }),
-    [cityFilter, searchQuery]
+    () => filterDistricts({ cityFilter: effectiveCityFilter, searchQuery: trimmedQuery }),
+    [effectiveCityFilter, trimmedQuery]
   );
 
   const doubleTaipeiCount = filtered.filter(d => d.city !== '其他').length;
   const otherCount = filtered.filter(d => d.city === '其他').length;
 
   let countHint = '雙北 41 區＋其他地區';
-  if (cityFilter === '其他') {
+  if (effectiveCityFilter === '其他') {
     countHint = '非雙北地區｜專人報價';
-  } else if (!searchQuery.trim() && cityFilter === 'all') {
+  } else if (!trimmedQuery && effectiveCityFilter === 'all') {
     countHint = '雙北 41 區＋其他地區';
   } else if (otherCount > 0 && doubleTaipeiCount === 0) {
     countHint = '非雙北地區｜專人報價';
@@ -42,6 +53,9 @@ export default function DistrictSelector({
 
   const handleCityFilterClick = (nextCity) => {
     setCityFilter(nextCity);
+    if (trimmedQuery) {
+      setSearchQuery('');
+    }
     if (nextCity === '其他' && selectedCity !== '其他') {
       onSelectDistrict('其他', '其他縣市');
     }
@@ -58,12 +72,14 @@ export default function DistrictSelector({
 
   const gridColsClass = compact
     ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
-    : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4';
+    : 'grid-cols-2 sm:grid-cols-4 md:grid-cols-5';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-darkWood/60">{countHint}</span>
+        <span className="text-xs font-medium text-darkWood/60">
+          {trimmedQuery ? `跨區搜尋結果（${countHint}）` : countHint}
+        </span>
       </div>
 
       {/* 縣市篩選與搜尋列 */}
@@ -74,7 +90,7 @@ export default function DistrictSelector({
           aria-label="篩選縣市"
         >
           {CITY_FILTERS.map(tab => {
-            const active = cityFilter === tab.id;
+            const active = !trimmedQuery && cityFilter === tab.id;
             return (
               <button
                 key={tab.id}
@@ -110,7 +126,7 @@ export default function DistrictSelector({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="搜尋行政區或外縣市，例如：板橋、桃園…"
+            placeholder="搜尋行政區或外縣市，例如：大安、板橋、桃園…"
             aria-label="搜尋行政區或外縣市"
             className="w-full h-10 pl-9 pr-9 rounded-xl border border-warmWood/30 bg-creamBg/60 focus:bg-white focus:border-amberRed focus:ring-2 focus:ring-amberRed/15 outline-none text-sm text-darkWood transition-all"
           />
@@ -142,13 +158,13 @@ export default function DistrictSelector({
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {citiesToRender.map(city => {
             const items = filtered.filter(d => d.city === city);
             const isOtherGroup = city === '其他';
             const labelText = isOtherGroup ? '其他（非雙北地區）' : `${city}（${items.length} 區）`;
             const showCustomInput =
-              isOtherGroup && (cityFilter === '其他' || selectedCity === '其他');
+              isOtherGroup && (effectiveCityFilter === '其他' || selectedCity === '其他');
 
             return (
               <div key={city} className="space-y-2">
@@ -196,9 +212,9 @@ export default function DistrictSelector({
                         type="button"
                         onClick={() => onSelectDistrict(d.city, d.name)}
                         aria-pressed={isSelected}
-                        className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border transition-all text-center ${btnStyle}`}
+                        className={`flex flex-col items-center justify-center gap-0.5 py-2 px-1.5 rounded-xl border transition-all text-center ${btnStyle}`}
                       >
-                        <span className="text-sm font-bold leading-tight">{d.name}</span>
+                        <span className="text-[13.5px] font-bold leading-tight">{d.name}</span>
                         <span className={`text-xs font-bold ${priceStyle}`}>{priceLabel}</span>
                       </button>
                     );

@@ -221,7 +221,7 @@ function AppContent() {
   // 一般前台畫面渲染
   // ==========================================
   return (
-    <div className="min-h-screen relative overflow-x-hidden font-sans text-darkWood bg-creamBg">
+    <div className="min-h-screen relative overflow-x-clip font-sans text-darkWood bg-creamBg">
       
       {/* 漸層背景 */}
       <div className="fixed inset-0 z-0 pointer-events-none">
