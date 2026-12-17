@@ -9,6 +9,80 @@ const LAST_ORDER_STORAGE_KEY = 'leebobo_last_submitted_order';
 const CHUNK_RELOAD_KEY = 'leebobo_chunk_reloaded';
 const SHIPPING_ANNOUNCEMENT_DISMISSED_KEY = 'leebobo_shipping_notice_1151217_dismissed';
 
+const SITE_ORIGIN = 'https://www.leebobo.com';
+const DEFAULT_SEO_META = {
+  title: '李伯伯糖葫蘆｜活動團購、園遊會與企業訂購',
+  description: '李伯伯糖葫蘆提供活動團購、園遊會、婚禮與企業訂購服務，支援大量預訂、雙北專車配送運費試算與訂單查詢，適合各類活動點心需求。',
+  canonicalPath: '/',
+  robots: 'index, follow'
+};
+
+const ROUTE_SEO_META = {
+  '/': DEFAULT_SEO_META,
+  '/process': {
+    title: '訂購流程與配送運費說明｜李伯伯糖葫蘆',
+    description: '查詢李伯伯糖葫蘆訂購五步驟、最低起訂量、稻草掃帚租賃、雙北專車配送與門市自取規則及常見問題 FAQ。',
+    canonicalPath: '/process',
+    robots: 'index, follow'
+  },
+  '/delivery-calculator': {
+    title: '雙北專車配送運費試算器｜李伯伯糖葫蘆',
+    description: '線上即時試算雙北 41 個行政區專車配送單趟運費、司機協助搬運上樓加購與非雙北外縣市報價（出貨起點：新北市三重區）。',
+    canonicalPath: '/delivery-calculator',
+    robots: 'index, follow'
+  },
+  '/list': {
+    title: '商品訂購｜李伯伯糖葫蘆',
+    description: '挑選李伯伯手工熬製糖葫蘆、婚禮喜糖小物與傳統稻草掃帚租借，支援活動團購、園遊會與企業大量預訂。',
+    canonicalPath: '/list',
+    robots: 'index, follow'
+  },
+  '/inquiry': {
+    title: '訂單查詢｜李伯伯糖葫蘆',
+    description: '線上查詢您的李伯伯糖葫蘆預訂紀錄、檢視活動配送明細並下載或補寄訂單 PDF。',
+    canonicalPath: '/inquiry',
+    robots: 'index, follow'
+  },
+  '/contact': {
+    title: '聯絡我們｜李伯伯糖葫蘆',
+    description: '聯繫李伯伯糖葫蘆（寧夏夜市第61號攤位），洽詢活動團購、婚禮小物、企業訂購與專車配送服務。',
+    canonicalPath: '/contact',
+    robots: 'index, follow'
+  },
+  '/order': {
+    title: '填寫訂購資料｜李伯伯糖葫蘆',
+    description: '填寫活動日期、雙北專車配送或門市自取資訊並送出預訂。',
+    canonicalPath: '/order',
+    robots: 'noindex, nofollow'
+  },
+  '/success': {
+    title: '訂單成立｜李伯伯糖葫蘆',
+    description: '感謝您的預訂，檢視訂單明細並下載 PDF。',
+    canonicalPath: '/success',
+    robots: 'noindex, nofollow'
+  }
+};
+
+function upsertMetaTag(attrName, attrValue, content) {
+  let tag = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, attrValue);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+function upsertCanonicalLink(href) {
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
+}
+
 const lazyWithRetry = (importer) =>
   lazy(async () => {
     try {
@@ -122,9 +196,30 @@ function AppContent() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // 2. 當網址改變時，自動捲動到最上方
+  // 2. 當網址改變時，自動捲動到最上方並同步更新該頁 SEO Meta / Canonical
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
+    const meta = normalizedPath.startsWith('/admin')
+      ? {
+          title: '管理後台｜李伯伯糖葫蘆',
+          description: '李伯伯糖葫蘆訂單與系統管理後台。',
+          canonicalPath: '/admin',
+          robots: 'noindex, nofollow'
+        }
+      : (ROUTE_SEO_META[normalizedPath] || DEFAULT_SEO_META);
+
+    const canonicalUrl = `${SITE_ORIGIN}${meta.canonicalPath}`;
+    document.title = meta.title;
+    upsertMetaTag('name', 'description', meta.description);
+    upsertMetaTag('name', 'robots', meta.robots);
+    upsertMetaTag('property', 'og:title', meta.title);
+    upsertMetaTag('property', 'og:description', meta.description);
+    upsertMetaTag('property', 'og:url', canonicalUrl);
+    upsertMetaTag('name', 'twitter:title', meta.title);
+    upsertMetaTag('name', 'twitter:description', meta.description);
+    upsertCanonicalLink(canonicalUrl);
   }, [location.pathname]);
 
   // --- 購物車邏輯 ---
