@@ -7,6 +7,7 @@ import OrderSuccess from './pages/OrderSuccess';
 
 const LAST_ORDER_STORAGE_KEY = 'leebobo_last_submitted_order';
 const CHUNK_RELOAD_KEY = 'leebobo_chunk_reloaded';
+const SHIPPING_ANNOUNCEMENT_DISMISSED_KEY = 'leebobo_shipping_notice_1151217_dismissed';
 
 const lazyWithRetry = (importer) =>
   lazy(async () => {
@@ -97,6 +98,22 @@ function AppContent() {
   });
   const [isNavScrolled, setIsNavScrolled] = useState(false); 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
+  const [isShippingNoticeVisible, setIsShippingNoticeVisible] = useState(() => {
+    try {
+      return sessionStorage.getItem(SHIPPING_ANNOUNCEMENT_DISMISSED_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleDismissShippingNotice = () => {
+    setIsShippingNoticeVisible(false);
+    try {
+      sessionStorage.setItem(SHIPPING_ANNOUNCEMENT_DISMISSED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
 
   // 1. 導覽列滾動效果
   useEffect(() => {
@@ -294,6 +311,40 @@ function AppContent() {
 
       {/* 🚀 頁面路由器 */}
       <div className="pt-24 pb-10 min-h-[85vh]">
+        {/* 全站細長可關閉公告條（自 115 年 12 月 17 日起配送與運費規定修正） */}
+        {isShippingNoticeVisible && (
+          <div className="relative z-20 max-w-7xl mx-auto px-4 pt-2 pb-1">
+            <div
+              role="region"
+              aria-label="配送與運費規定調整公告"
+              className="flex items-start sm:items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#A52A2A]/10 via-[#FAF7F2]/95 to-[#D2B48C]/25 backdrop-blur-md border border-amberRed/25 shadow-sm text-xs sm:text-sm text-darkWood"
+            >
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-relaxed min-w-0">
+                <span className="font-bold text-amberRed shrink-0">📢 公告</span>
+                <span>
+                  自 <strong className="text-amberRed">115 年 12 月 17 日</strong> 起修正配送與運費規定：專車配送全面改依行政區透明計價（無免運門檻）並開放搬運上樓加購。
+                </span>
+                {location.pathname !== '/delivery-calculator' && (
+                  <Link
+                    to="/delivery-calculator"
+                    className="inline-flex items-center gap-1 font-bold text-amberRed hover:text-darkWood underline underline-offset-2 whitespace-nowrap transition-colors"
+                  >
+                    運費試算 →
+                  </Link>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleDismissShippingNotice}
+                aria-label="關閉公告"
+                className="shrink-0 w-6 h-6 rounded-full text-darkWood/50 hover:text-amberRed hover:bg-amberRed/10 flex items-center justify-center transition-colors text-base leading-none"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
         <Suspense fallback={<PageLoader />}>
           <Routes>
           <Route path="/" element={<BrandStory navigateTo={handleNavigate} />} />

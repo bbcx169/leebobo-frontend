@@ -168,6 +168,10 @@ const OrderProcess = ({ navigateTo }) => {
                         <h2 className="text-2xl font-bold text-gray-800 font-serif">配送與運費</h2>
                     </div>
                     <div className="space-y-5">
+                        <div className="bg-amberRed/5 border border-amberRed/20 rounded-xl px-3.5 py-2.5 text-xs text-darkWood/85 leading-relaxed">
+                            <span className="font-bold text-amberRed">📢 公告：</span>
+                            自 <span className="font-bold text-amberRed">115 年 12 月 17 日</span> 起修正配送與運費規定：專車配送取消免運門檻，統一依收件行政區與搬運方式計價，並開放司機協助搬運上樓加購與外縣市報價；門市自取仍享免運。
+                        </div>
                         <div>
                             <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>雙北專車配送（依行政區計價）</h4>
                             <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">本服務無免運門檻，運費統一以「雙北專車配送運費試算器」金額為準（出貨起點：新北市三重區）。<br/>預設為一樓／平面點交；如需司機協助搬運上樓可加購（有電梯 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起、4–6 樓 +NT$210 起）。</p>
