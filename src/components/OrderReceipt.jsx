@@ -111,7 +111,7 @@ const OrderReceipt = ({ order, products }) => {
         )}
         {!isPickup && isQuoteRequired && (
           <div className="p-3 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-xs leading-relaxed font-medium">
-            ℹ️ 此筆訂單運費為「另行報價」，將於確認完整地址與即時車況後，由專人透過 LINE 提供正式運費報價。
+            ℹ️ 此筆訂單運費為「另行報價」，將於確認完整地址與即時車況後，由專人與您聯繫提供正式運費報價。
           </div>
         )}
       </div>

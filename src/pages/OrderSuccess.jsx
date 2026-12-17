@@ -121,34 +121,8 @@ const OrderSuccess = ({ submittedOrder, navigateTo, onNavigate }) => {
         </div>
       </div>
 
-      {/* --- 💡 LINE 強制導流區塊 (已上移) --- */}
-      <div className="mb-12">
-        <p className="text-[#3E2723]/80 text-base mb-6 text-center">
-          <span className="text-[#A52A2A] font-bold inline-block">請務必加入 LINE 官方帳號留言，以利後續聯繫與確認訂單唷！</span>
-        </p>
-        
-        <div className="bg-gradient-to-br from-[#FAF7F2] to-[#D2B48C]/30 border border-[#D2B48C]/50 rounded-2xl p-6 md:p-8 max-w-md mx-auto shadow-sm relative overflow-hidden text-center">
-          <h3 className="text-xl md:text-2xl font-bold text-[#A52A2A] mb-2 tracking-wide font-serif">🎁 加入 LINE 官方帳號</h3>
-          <p className="text-[#3E2723]/80 font-medium mb-6">立刻領取專屬優惠券！</p>
-          <img 
-            src="https://qr-official.line.me/gs/M_687vjdlz_GW.png?oat_content=qr" 
-            alt="LINE 官方帳號 QR Code" 
-            className="w-40 h-40 md:w-48 md:h-48 object-contain mx-auto mb-6 bg-white p-2 rounded-xl shadow-sm border border-white/50" 
-            loading="lazy" 
-          />
-          <a 
-            href="https://lin.ee/5QYll8k" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="inline-flex items-center justify-center gap-2 w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-lg py-3.5 px-6 rounded-xl shadow-md transition-transform hover:-translate-y-1"
-          >
-            點此加入好友
-          </a>
-        </div>
-      </div>
-
       {/* --- 訂單明細與 PDF 下載/寄送按鈕 --- */}
-      <div className="mb-8">
+      <div className="mb-12">
         <OrderReceipt order={submittedOrder} products={products} />
         
         <div className="flex flex-col sm:flex-row justify-center gap-4 mb-4 mt-6">
@@ -208,6 +182,32 @@ const OrderSuccess = ({ submittedOrder, navigateTo, onNavigate }) => {
             {emailStatus === 'success' && <p className="text-[#06C755] text-sm mt-3 font-bold">✅ 明細已成功寄出！請至信箱查收。</p>}
           </div>
         )}
+      </div>
+
+      {/* --- 💡 LINE 官方帳號區塊 --- */}
+      <div className="mb-8">
+        <p className="text-[#3E2723]/80 text-base mb-6 text-center">
+          <span className="text-[#A52A2A] font-bold inline-block">請務必加入 LINE 官方帳號留言，以利後續聯繫與確認訂單唷！</span>
+        </p>
+        
+        <div className="bg-gradient-to-br from-[#FAF7F2] to-[#D2B48C]/30 border border-[#D2B48C]/50 rounded-2xl p-6 md:p-8 max-w-md mx-auto shadow-sm relative overflow-hidden text-center">
+          <h3 className="text-xl md:text-2xl font-bold text-[#A52A2A] mb-2 tracking-wide font-serif">🎁 加入 LINE 官方帳號</h3>
+          <p className="text-[#3E2723]/80 font-medium mb-6">立刻領取專屬優惠券！</p>
+          <img 
+            src="https://qr-official.line.me/gs/M_687vjdlz_GW.png?oat_content=qr" 
+            alt="LINE 官方帳號 QR Code" 
+            className="w-40 h-40 md:w-48 md:h-48 object-contain mx-auto mb-6 bg-white p-2 rounded-xl shadow-sm border border-white/50" 
+            loading="lazy" 
+          />
+          <a 
+            href="https://lin.ee/5QYll8k" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="inline-flex items-center justify-center gap-2 w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-lg py-3.5 px-6 rounded-xl shadow-md transition-transform hover:-translate-y-1"
+          >
+            點此加入好友
+          </a>
+        </div>
       </div>
 
       <div className="mt-12">

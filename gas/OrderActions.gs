@@ -246,7 +246,7 @@ function handleCreateOrder(data) {
 
       if (verifiedData.ordererEmail && verifiedData.ordererEmail !== '未提供') {
         const quoteExtraNote = isQuoteRequired
-          ? '\n※ 本筆訂單之專車運費為「另行報價」，將於確認完整地址與車況後透過 LINE 與您確認最終報價。\n'
+          ? '\n※ 本筆訂單之專車運費為「另行報價」，將於確認完整地址與即時車況後，由專人與您聯繫提供正式運費報價。\n'
           : '';
         const customerContent = `親愛的顧客您好：\n\n感謝您預約「李伯伯糖葫蘆」！我們已收到您的訂單（編號：${verifiedData.orderNumber}）。\n附件為您的訂單明細 PDF 檔，請您核對內容是否正確。${quoteExtraNote}\n請務必加入 LINE 官方帳號留言，後續我們將由專人與您聯繫確認細節。若有任何疑問，歡迎隨時聯繫 LINE 官方帳號。\n期待在您的活動現場為您服務！\n\n李伯伯糖葫蘆 敬上`;
 
