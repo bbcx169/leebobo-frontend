@@ -84,8 +84,8 @@ export default function DistrictSelector({
                 onClick={() => handleCityFilterClick(tab.id)}
                 className={`flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-[13px] font-bold transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-darkWood text-white shadow-sm'
-                    : 'text-darkWood/65 hover:text-darkWood'
+                    ? 'bg-amberRed text-white shadow-sm'
+                    : 'text-darkWood/65 hover:text-amberRed'
                 }`}
               >
                 {tab.label}
@@ -180,14 +180,14 @@ export default function DistrictSelector({
 
                     if (isSelected && !isRemote) {
                       btnStyle =
-                        'bg-darkWood border-darkWood text-white shadow-md';
-                      priceStyle = 'text-warmWood';
+                        'bg-amberRed/10 border-amberRed ring-2 ring-amberRed/20 text-darkWood shadow-sm';
+                      priceStyle = 'text-amberRed';
                     }
 
                     if (isSelected && isRemote) {
                       btnStyle =
-                        'bg-slate-600 border-slate-600 text-white shadow-md';
-                      priceStyle = 'text-slate-100';
+                        'bg-slate-200/75 border-slate-500 ring-2 ring-slate-400/25 text-slate-800 shadow-sm';
+                      priceStyle = 'text-slate-700';
                     }
 
                     return (

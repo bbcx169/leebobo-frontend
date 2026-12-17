@@ -34,50 +34,50 @@ export default function DeliveryCalculator() {
 
   return (
     <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-6">
-      {/* 頁首橫幅 */}
-      <header className="bg-gradient-to-br from-darkWood to-[#5A3A31] text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      {/* 頁首橫幅（與主站一致的輕盈暖白玻璃風格） */}
+      <header className="bg-gradient-to-r from-[#A52A2A]/10 via-pureWhite/85 to-[#D2B48C]/20 backdrop-blur-md border border-[#A52A2A]/20 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/5 pointer-events-none"
+          className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-warmWood/20 blur-2xl pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute right-6 -bottom-10 w-32 h-32 rounded-full bg-amberRed/25 pointer-events-none"
+          className="absolute right-8 -bottom-10 w-28 h-28 rounded-full bg-amberRed/10 blur-xl pointer-events-none"
         />
 
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
           <div
             aria-hidden="true"
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pureWhite border border-warmWood/40 shadow-sm flex items-center justify-center shrink-0"
           >
             <svg viewBox="0 0 48 48" fill="none" className="w-10 h-10">
               <path
                 d="M10 34C13 24 22 22 28 16C31 13 33 10 36 10"
-                stroke="#D2B48C"
-                strokeWidth="2.6"
+                stroke="#A52A2A"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeDasharray="3.5 3.5"
               />
-              <circle cx="36.5" cy="10" r="4" fill="#D2B48C" />
-              <circle cx="36.5" cy="10" r="1.5" fill="#3E2723" />
-              <rect x="8" y="21" width="19" height="14" rx="2.5" fill="#FFFFFF" />
-              <path d="M27 25H34.5L39 30V35H27V25Z" fill="#FAF7F2" />
-              <path d="M29.5 27.5H33.5L36.2 30.5H29.5V27.5Z" fill="#3E2723" />
-              <circle cx="15" cy="36" r="3.5" fill="#3E2723" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="33" cy="36" r="3.5" fill="#3E2723" stroke="#FFFFFF" strokeWidth="2" />
-              <path d="M4 25H7M2.5 29H6.5" stroke="#D2B48C" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="36.5" cy="10" r="4" fill="#A52A2A" />
+              <circle cx="36.5" cy="10" r="1.5" fill="#FAF7F2" />
+              <rect x="8" y="21" width="19" height="14" rx="2.5" fill="#FAF7F2" stroke="#8B4513" strokeWidth="1.8" />
+              <path d="M27 25H34.5L39 30V35H27V25Z" fill="#D2B48C" fillOpacity="0.45" stroke="#8B4513" strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M29.5 27.5H33.5L36.2 30.5H29.5V27.5Z" fill="#FFFFFF" />
+              <circle cx="15" cy="36" r="3.2" fill="#8B4513" stroke="#FAF7F2" strokeWidth="1.8" />
+              <circle cx="33" cy="36" r="3.2" fill="#8B4513" stroke="#FAF7F2" strokeWidth="1.8" />
+              <path d="M4 25H7M2.5 29H6.5" stroke="#A52A2A" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </div>
 
           <div className="min-w-0 space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold bg-amberRed/40 border border-warmWood/40 px-3 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-warmWood" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amberRed bg-pureWhite/80 border border-amberRed/25 px-3 py-1 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-amberRed" />
               依行政區透明計價
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black font-serif tracking-wide">
+            <h1 className="text-2xl sm:text-3xl font-black font-serif tracking-wide text-amberRed">
               雙北專車配送｜運費試算器
             </h1>
-            <p className="text-xs sm:text-sm text-creamBg/85">
+            <p className="text-xs sm:text-sm text-darkWood/75 font-medium">
               出貨起點：{ORIGIN_DISPLAY}
             </p>
           </div>
@@ -90,15 +90,15 @@ export default function DeliveryCalculator() {
         <div className="space-y-6">
           <section
             aria-labelledby="calc-step1-heading"
-            className="bg-pureWhite/85 backdrop-blur-md rounded-2xl border border-warmWood/30 shadow-sm p-5 sm:p-6 space-y-4"
+            className="bg-pureWhite/80 backdrop-blur-md rounded-2xl border border-warmWood/30 shadow-sm p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="calc-step1-heading"
                 className="flex items-center gap-2.5 text-lg font-bold text-darkWood font-serif"
               >
-                <span className="w-7 h-7 rounded-lg bg-darkWood text-white text-xs font-black inline-flex items-center justify-center shrink-0">
-                  1
+                <span className="w-7 h-7 rounded-lg bg-amberRed/10 text-amberRed border border-amberRed/20 text-xs font-black inline-flex items-center justify-center shrink-0">
+                  01
                 </span>
                 選擇收件行政區
               </h2>
@@ -115,15 +115,15 @@ export default function DeliveryCalculator() {
 
           <section
             aria-labelledby="calc-step2-heading"
-            className="bg-pureWhite/85 backdrop-blur-md rounded-2xl border border-warmWood/30 shadow-sm p-5 sm:p-6 space-y-4"
+            className="bg-pureWhite/80 backdrop-blur-md rounded-2xl border border-warmWood/30 shadow-sm p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="calc-step2-heading"
                 className="flex items-center gap-2.5 text-lg font-bold text-darkWood font-serif"
               >
-                <span className="w-7 h-7 rounded-lg bg-darkWood text-white text-xs font-black inline-flex items-center justify-center shrink-0">
-                  2
+                <span className="w-7 h-7 rounded-lg bg-amberRed/10 text-amberRed border border-amberRed/20 text-xs font-black inline-flex items-center justify-center shrink-0">
+                  02
                 </span>
                 選擇交貨／搬運方式
               </h2>
@@ -139,10 +139,10 @@ export default function DeliveryCalculator() {
 
         {/* 右欄：即時試算結果（桌機 Sticky） */}
         <aside aria-label="即時運費試算結果" className="lg:sticky lg:top-24 space-y-4">
-          <div className="bg-pureWhite rounded-2xl border border-warmWood/30 shadow-lg overflow-hidden">
-            <div className="bg-darkWood text-white px-5 py-4">
-              <div className="text-xs font-bold text-warmWood mb-0.5">目前試算結果</div>
-              <div className="text-xl font-black break-words">{quote.displayName}</div>
+          <div className="bg-pureWhite/90 backdrop-blur-md rounded-2xl border border-warmWood/35 shadow-md overflow-hidden">
+            <div className="bg-gradient-to-r from-amberRed/10 to-warmWood/20 border-b border-warmWood/30 px-5 py-4">
+              <div className="text-xs font-bold text-amberRed mb-0.5">目前試算結果</div>
+              <div className="text-xl font-black font-serif text-darkWood break-words">{quote.displayName}</div>
             </div>
 
             <div className="p-5 space-y-4">
@@ -204,36 +204,38 @@ export default function DeliveryCalculator() {
         <DeliveryTierTable activeTierId={quote.tierId} />
       </section>
 
-      {/* 配送須知與說明 */}
+      {/* 配送須知與說明（改為與主站一致的奶油暖白玻璃卡片） */}
       <section
         aria-labelledby="calc-notice-heading"
-        className="bg-darkWood text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4"
+        className="bg-pureWhite/80 backdrop-blur-md border border-warmWood/30 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4"
       >
         <h2
           id="calc-notice-heading"
-          className="text-base sm:text-lg font-bold font-serif flex items-center gap-2"
+          className="text-base sm:text-lg font-bold font-serif text-darkWood flex items-center gap-2 border-b border-warmWood/25 pb-3"
         >
-          <svg
-            className="w-5 h-5 text-warmWood shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
+          <span className="p-1.5 rounded-lg bg-amberRed/10 text-amberRed inline-flex items-center justify-center">
+            <svg
+              className="w-4 h-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </span>
           配送須知與說明
         </h2>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {DELIVERY_NOTICES.map((text, idx) => (
             <li
               key={idx}
-              className="bg-white/10 border border-white/10 rounded-xl p-3.5 text-xs sm:text-sm text-creamBg/90 leading-relaxed flex gap-2.5"
+              className="bg-creamBg/75 border border-warmWood/25 rounded-xl p-3.5 text-xs sm:text-sm text-darkWood/80 leading-relaxed flex gap-2.5"
             >
-              <span className="text-warmWood font-black shrink-0">•</span>
+              <span className="text-amberRed font-black shrink-0">•</span>
               <span>{text}</span>
             </li>
           ))}
@@ -244,7 +246,7 @@ export default function DeliveryCalculator() {
       <div className="max-w-md mx-auto pt-2 space-y-3 text-center">
         <Link
           to="/list"
-          className="w-full inline-flex items-center justify-center gap-2 bg-amberRed hover:bg-darkWood text-white font-bold py-4 px-6 rounded-xl shadow-md transition-colors"
+          className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amberRed to-[#802020] hover:opacity-95 text-white font-bold py-4 px-6 rounded-full shadow-md hover:shadow-lg transition-all"
         >
           前往挑選商品訂購
           <svg
