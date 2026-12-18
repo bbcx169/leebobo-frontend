@@ -18,6 +18,9 @@ const Step4Confirm = ({
   const isPickup = formData.deliveryMethod === 'pickup';
   const isQuoteRequired = !isPickup && deliveryQuote?.shippingStatus === 'quote_required';
   const handlingFee = !isPickup ? (deliveryQuote?.handlingFee || 0) : 0;
+  const earlyMorningFee = !isPickup ? (deliveryQuote?.earlyMorningFee || 0) : 0;
+  const shippingDiscount = !isPickup && !isQuoteRequired ? (deliveryQuote?.shippingDiscount || 0) : 0;
+  const eligibleQuoteDiscount = !isPickup && isQuoteRequired ? (deliveryQuote?.eligibleQuoteDiscount || 0) : 0;
 
   const renderDetailRow = (label, value) => (
     <React.Fragment>
@@ -59,6 +62,21 @@ const Step4Confirm = ({
                     {deliveryQuote.handling.summary}
                   </span>
                 )}
+                {earlyMorningFee > 0 && (
+                  <span className="inline-flex items-center px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold">
+                    早班 09:30 前 +NT${earlyMorningFee}
+                  </span>
+                )}
+                {shippingDiscount > 0 && (
+                  <span className="inline-flex items-center px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                    {deliveryQuote.promoLabel}・運費折 NT${shippingDiscount}
+                  </span>
+                )}
+                {eligibleQuoteDiscount > 0 && (
+                  <span className="inline-flex items-center px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                    保留滿額折 NT${eligibleQuoteDiscount} 資格
+                  </span>
+                )}
               </>
             )}
           </div>
@@ -85,7 +103,12 @@ const Step4Confirm = ({
               </>
             ) : (
               <>
-                {renderDetailRow('收貨時間', formData.weddingTime || formData.generalTime)}
+                {renderDetailRow(
+                  '收貨時間',
+                  earlyMorningFee > 0
+                    ? `${formData.weddingTime || formData.generalTime}（早班指定到貨 +NT$${earlyMorningFee}）`
+                    : (formData.weddingTime || formData.generalTime)
+                )}
                 {renderDetailRow('出貨起點', ORIGIN_DISPLAY)}
                 {renderDetailRow('收件區域', deliveryQuote?.displayName || '')}
                 {renderDetailRow('地點名稱', formData.eventType === 'wedding' ? formData.weddingLocation : formData.generalLocation)}
@@ -155,15 +178,24 @@ const Step4Confirm = ({
                 <span className="text-darkWood font-bold">NT$ 0</span>
               </div>
             ) : isQuoteRequired ? (
-              <div className="flex justify-between items-start gap-2">
-                <div>
-                  <div className="text-darkWood font-medium">配送運費</div>
-                  {handlingFee > 0 && (
-                    <div className="text-xs text-slate-600 mt-0.5">搬運另計 +NT${handlingFee} 起</div>
-                  )}
+              <>
+                <div className="flex justify-between items-start gap-2">
+                  <div>
+                    <div className="text-darkWood font-medium">基本單趟運費</div>
+                    {eligibleQuoteDiscount > 0 && (
+                      <div className="text-xs text-emerald-700 font-bold mt-0.5">
+                        滿額折抵（{deliveryQuote?.promoLabel}）：報價確認後扣除 NT${eligibleQuoteDiscount}（下限 NT$0）
+                      </div>
+                    )}
+                    {deliveryQuote?.remoteExtras?.length > 0 && (
+                      <div className="text-xs text-slate-600 mt-0.5">
+                        另計：{deliveryQuote.remoteExtras.join('、')}
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-slate-700 font-bold shrink-0">另行報價</span>
                 </div>
-                <span className="text-slate-700 font-bold shrink-0">另行報價</span>
-              </div>
+              </>
             ) : (
               <>
                 <div className="flex justify-between items-center">
@@ -172,6 +204,20 @@ const Step4Confirm = ({
                   </span>
                   <span className="text-darkWood font-bold">NT$ {(deliveryQuote?.baseShippingFee || 0).toLocaleString()}</span>
                 </div>
+                {shippingDiscount > 0 && (
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-emerald-700 font-bold">
+                      滿額運費折抵（{deliveryQuote?.promoLabel}）
+                    </span>
+                    <span className="text-emerald-700 font-bold">-NT$ {shippingDiscount.toLocaleString()}</span>
+                  </div>
+                )}
+                {earlyMorningFee > 0 && (
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-darkWood/75 font-medium">早班指定到貨（09:30 前）</span>
+                    <span className="text-darkWood font-bold">+NT$ {earlyMorningFee.toLocaleString()}</span>
+                  </div>
+                )}
                 {handlingFee > 0 && (
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-darkWood/75 font-medium">
@@ -193,8 +239,15 @@ const Step4Confirm = ({
                     NT$ {totalPrice.toLocaleString()}
                     <span className="text-sm sm:text-base text-slate-600 ml-1">＋ 運費另報</span>
                   </span>
-                  {handlingFee > 0 && (
-                    <div className="text-xs text-slate-600 mt-0.5">搬運另計 +NT${handlingFee} 起</div>
+                  {eligibleQuoteDiscount > 0 && (
+                    <div className="text-xs text-emerald-700 font-bold mt-0.5">
+                      符合滿額折抵：報價後折 NT${eligibleQuoteDiscount}
+                    </div>
+                  )}
+                  {deliveryQuote?.remoteExtras?.length > 0 && (
+                    <div className="text-xs text-slate-600 mt-0.5">
+                      另計：{deliveryQuote.remoteExtras.join('、')}
+                    </div>
                   )}
                 </>
               ) : (
@@ -205,7 +258,7 @@ const Step4Confirm = ({
                   </span>
                   {handlingFee > 0 && (
                     <div className="text-[11px] text-darkWood/60 mt-0.5">
-                      含預估搬運費（實際金額依確認後為準）
+                      含預估搬運費（實際金額以確認後為準）
                     </div>
                   )}
                 </>

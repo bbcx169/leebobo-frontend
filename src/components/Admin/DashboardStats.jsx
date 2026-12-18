@@ -275,6 +275,8 @@ export default function DashboardStats({
                   const isPickup = isPickupOrder(order) || order.eventType === '自取';
                   const isQuoteRequired = isQuoteRequiredOrder(order);
                   const isLargeArea = isLargeAreaWarningOrder(order);
+                  const earlyMorningFee = !isPickup ? (Number(order.earlyMorningFee) || 0) : 0;
+                  const eligibleQuoteDiscount = !isPickup && isQuoteRequired ? (Number(order.eligibleQuoteDiscount) || 0) : 0;
                   const isExpanded = expandedOrders[idx];
 
                   return (
@@ -305,8 +307,14 @@ export default function DashboardStats({
                               ) : (
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-sm font-bold print:bg-transparent print:border-gray-500 print:text-black print:text-sm print:px-2 print:py-0">🚚 專車配送</span>
                               )}
+                              {earlyMorningFee > 0 && (
+                                <span className="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold">早班 +${earlyMorningFee}</span>
+                              )}
                               {isQuoteRequired && (
                                 <span className="inline-flex items-center px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold">運費待報價</span>
+                              )}
+                              {eligibleQuoteDiscount > 0 && (
+                                <span className="inline-flex items-center px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">可折 NT${eligibleQuoteDiscount}</span>
                               )}
                               {isLargeArea && (
                                 <span className="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold">大範圍覆核</span>

@@ -230,6 +230,9 @@ export default function OrderTable({
                   const isLargeArea = isLargeAreaWarningOrder(order);
                   const isConfirmedShipping = !isPickup && order.shippingStatus === 'confirmed';
                   const handlingFee = !isPickup ? (Number(order.handlingFee) || 0) : 0;
+                  const earlyMorningFee = !isPickup ? (Number(order.earlyMorningFee) || 0) : 0;
+                  const shippingDiscount = !isPickup && !isQuoteRequired ? (Number(order.shippingDiscount) || 0) : 0;
+                  const eligibleQuoteDiscount = !isPickup && isQuoteRequired ? (Number(order.eligibleQuoteDiscount) || 0) : 0;
                   const parsedDetails = parseSpecificDetails(order.specificDetails);
                   const cleanAddress = parsedDetails.address || String(order.specificDetails || '').split('\n')[0].trim();
 
@@ -262,7 +265,14 @@ export default function OrderTable({
                             <span className="bg-blue-50 text-blue-600 border border-blue-200 text-xs px-2 py-1 rounded font-bold whitespace-nowrap">已修改</span>
                           )}
                         </div>
-                        <div className="text-sm text-gray-500 mt-1.5 font-medium">{order.eventTime || '未定時'}</div>
+                        <div className="text-sm text-gray-500 mt-1.5 font-medium">
+                          {order.eventTime || '未定時'}
+                          {earlyMorningFee > 0 && (
+                            <span className="ml-1.5 inline-block px-1.5 py-0.5 text-[11px] font-bold rounded bg-amber-50 text-amber-800 border border-amber-200">
+                              早班 +${earlyMorningFee}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-4 py-5">
@@ -291,6 +301,11 @@ export default function OrderTable({
                                 運費待報價
                               </span>
                             )}
+                            {eligibleQuoteDiscount > 0 && (
+                              <span className="inline-flex items-center px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold whitespace-nowrap">
+                                可折 NT${eligibleQuoteDiscount}
+                              </span>
+                            )}
                             {isLargeArea && (
                               <span className="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold whitespace-nowrap">
                                 大範圍覆核
@@ -316,12 +331,16 @@ export default function OrderTable({
                         </div>
                         {isQuoteRequired ? (
                           <div className="text-xs font-bold text-rose-600 mt-0.5">
-                            ＋ 運費另報{handlingFee > 0 ? `（搬運 +$${handlingFee} 起）` : ''}
+                            ＋ 運費另報
+                            {eligibleQuoteDiscount > 0 ? `（折 $${eligibleQuoteDiscount}）` : ''}
+                            {earlyMorningFee > 0 ? `（早班 +$${earlyMorningFee}）` : ''}
+                            {handlingFee > 0 ? `（搬運 +$${handlingFee} 起）` : ''}
                           </div>
                         ) : !isPickup && order.shippingFee !== undefined && order.shippingFee !== null ? (
                           <div className="text-xs text-gray-400 mt-0.5">
                             含運 NT$ {Number(order.shippingFee).toLocaleString()}
                             {!isConfirmedShipping && handlingFee > 0 ? ' 起' : ''}
+                            {shippingDiscount > 0 ? `（已折 $${shippingDiscount}）` : ''}
                           </div>
                         ) : null}
                       </td>

@@ -6,6 +6,28 @@ export default function DeliveryAlerts({ quote }) {
 
   return (
     <div className="space-y-2.5">
+      {quote.isRemote && quote.eligibleQuoteDiscount > 0 && (
+        <div
+          role="note"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs leading-relaxed font-medium"
+        >
+          <svg
+            className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M20 6L9 17l-5-5" />
+          </svg>
+          <span>
+            符合滿額運費折抵（{quote.promoLabel}）：保留折抵資格，將於專人報價確認基本運費後扣除{' '}
+            <strong>NT${quote.eligibleQuoteDiscount}</strong>（下限 NT$0；早班與搬運費不參與折抵）。
+          </span>
+        </div>
+      )}
+
       {quote.isLargeAreaWarning && (
         <div
           role="note"
@@ -44,8 +66,8 @@ export default function DeliveryAlerts({ quote }) {
           </svg>
           <span>
             {quote.isOther
-              ? '跨縣市配送提醒：非雙北地區將依實際路線與車況另行報價，建議填寫縣市／鄉鎮或完整地址以利專人快速回覆。'
-              : '遠距專案提醒：將於確認完整地址與即時車況後，由專人為您提供正式報價。'}
+              ? '跨縣市配送提醒：非雙北地區將依實際路線與車況另行報價（保留滿額運費折抵資格），建議填寫縣市／鄉鎮或完整地址以利專人與您聯繫回覆。'
+              : '遠距專案提醒：將於確認完整地址與即時車況後，由專人與您聯繫提供正式運費報價（保留滿額運費折抵資格）。'}
           </span>
         </div>
       )}

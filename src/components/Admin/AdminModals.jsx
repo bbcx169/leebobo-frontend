@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { formatSpecificDetails, parseSpecificDetails } from '../../utils/orderDetails';
 import {
   isPickupOrder,
@@ -25,12 +25,23 @@ export default function AdminModals({
   isDeleting,
   onDeleteOrder
 }) {
+  const [helperBaseFee, setHelperBaseFee] = useState('');
+
   const { locationName: locName, address: addrValue } = parseSpecificDetails(editModal?.specificDetails);
 
   const editOrder = editModal?.order || null;
   const isEditPickup = isPickupOrder(editOrder);
   const isEditQuoteRequired = isQuoteRequiredOrder(editOrder);
   const isEditLargeArea = isLargeAreaWarningOrder(editOrder);
+
+  const eligibleQuoteDiscount = !isEditPickup ? (Number(editOrder?.eligibleQuoteDiscount) || 0) : 0;
+  const existingShippingDiscount = !isEditPickup ? (Number(editOrder?.shippingDiscount) || 0) : 0;
+  const earlyMorningFee = !isEditPickup ? (Number(editOrder?.earlyMorningFee) || 0) : 0;
+  const handlingFee = !isEditPickup ? (Number(editOrder?.handlingFee) || 0) : 0;
+
+  useEffect(() => {
+    setHelperBaseFee('');
+  }, [editModal?.isOpen, editOrder?.id]);
 
   const baseOrderSubtotal =
     (Number(editOrder?.candyTotal) || 0) +
@@ -49,6 +60,21 @@ export default function AdminModals({
     : hasValidConfirmedFee
       ? baseOrderSubtotal + parsedConfirmedFee
       : null;
+
+  const showQuoteHelper =
+    !isEditPickup &&
+    isEditQuoteRequired &&
+    (eligibleQuoteDiscount > 0 || earlyMorningFee > 0 || handlingFee > 0);
+
+  const handleHelperBaseFeeChange = (rawVal) => {
+    setHelperBaseFee(rawVal);
+    if (rawVal === '') return;
+    const baseNum = Number(rawVal);
+    if (!Number.isFinite(baseNum) || baseNum < 0) return;
+    const discountedBase = Math.max(0, Math.round(baseNum) - eligibleQuoteDiscount);
+    const computedFinal = discountedBase + earlyMorningFee + handlingFee;
+    setEditModal({ ...editModal, confirmedShippingFee: String(computedFinal) });
+  };
 
   const handleLocationPartChange = (type, value) => {
     const newLocName = type === 'locName' ? value : locName;
@@ -86,7 +112,7 @@ export default function AdminModals({
         </div>
       )}
 
-      {/* 2. 修改訂單資訊 Modal（含確認運費回填） */}
+      {/* 2. 修改訂單資訊 Modal（含確認運費回填與待報價折抵輔助計算器） */}
       {editModal?.isOpen && (
         <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl border border-gray-100 animate-[fadeIn_0.2s_ease-out] my-auto max-h-[90vh] overflow-y-auto">
@@ -99,7 +125,7 @@ export default function AdminModals({
             <div className="space-y-4 mb-6">
               {/* 原始配送選擇與提醒（保留原始紀錄不覆蓋） */}
               {!isEditPickup && (
-                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2 text-xs">
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-gray-700">
                       客戶選擇：{editOrder?.shippingDisplayName || editOrder?.deliveryCity || '專車配送'}
@@ -107,6 +133,16 @@ export default function AdminModals({
                     {isEditQuoteRequired && (
                       <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">
                         運費待報價
+                      </span>
+                    )}
+                    {eligibleQuoteDiscount > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                        可折 NT${eligibleQuoteDiscount}
+                      </span>
+                    )}
+                    {earlyMorningFee > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold">
+                        早班 +NT${earlyMorningFee}
                       </span>
                     )}
                     {isEditLargeArea && (
@@ -117,6 +153,11 @@ export default function AdminModals({
                   </div>
                   {editOrder?.handlingSummary && (
                     <div className="text-gray-600">搬運方式：{editOrder.handlingSummary}</div>
+                  )}
+                  {!isEditQuoteRequired && existingShippingDiscount > 0 && (
+                    <div className="text-emerald-700 font-bold">
+                      已套用滿額折抵：-NT${existingShippingDiscount}（糖葫蘆小計 NT${Number(editOrder?.candyTotal || 0).toLocaleString()}）
+                    </div>
                   )}
                   {isEditLargeArea && (
                     <div className="text-amber-800 font-medium">
@@ -148,21 +189,47 @@ export default function AdminModals({
                 </div>
               </div>
 
-              {/* 確認運費回填（非自取訂單顯示） */}
+              {/* 確認運費回填（非自取訂單顯示；待報價含折抵／早班／搬運時附輔助計算器） */}
               {!isEditPickup && (
-                <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200 space-y-2">
-                  <label className="block text-xs font-bold text-blue-900">
-                    確認運費（NT$）{isEditQuoteRequired ? ' — 請填入最終報價' : ' — 可依實際調整'}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={editModal.confirmedShippingFee ?? ''}
-                    onChange={e => setEditModal({ ...editModal, confirmedShippingFee: e.target.value })}
-                    placeholder={isEditQuoteRequired ? '尚未報價，請輸入最終運費金額' : '輸入確認後運費'}
-                    className="w-full px-4 py-2.5 bg-white border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold text-gray-800"
-                  />
+                <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200 space-y-3">
+                  {showQuoteHelper && (
+                    <div className="p-3 rounded-lg bg-white border border-emerald-200 space-y-1.5">
+                      <label className="block text-xs font-bold text-emerald-800">
+                        核定基本運費（輔助試算，輸入後自動帶入最終運費）
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={helperBaseFee}
+                        onChange={e => handleHelperBaseFeeChange(e.target.value)}
+                        placeholder="輸入專車核定基本車資（尚未扣折抵）"
+                        className="w-full px-3 py-2 bg-emerald-50/40 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-bold text-gray-800"
+                      />
+                      <p className="text-[11px] text-gray-600 leading-relaxed">
+                        公式：max(0, 基本車資
+                        {eligibleQuoteDiscount > 0 ? ` - 折抵 ${eligibleQuoteDiscount}` : ''})
+                        {earlyMorningFee > 0 ? ` + 早班 ${earlyMorningFee}` : ''}
+                        {handlingFee > 0 ? ` + 搬運參考 ${handlingFee}` : ''}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-blue-900">
+                      確認運費（NT$）{isEditQuoteRequired ? ' — 最終實收運費' : ' — 可依實際調整'}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={editModal.confirmedShippingFee ?? ''}
+                      onChange={e => setEditModal({ ...editModal, confirmedShippingFee: e.target.value })}
+                      placeholder={isEditQuoteRequired ? '尚未報價，請輸入最終實收運費' : '輸入確認後運費'}
+                      className="w-full px-4 py-2.5 bg-white border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold text-gray-800"
+                    />
+                  </div>
+
                   <div className="flex flex-wrap justify-between gap-1 text-xs text-gray-600 pt-1">
                     <span>商品＋掃帚小計：NT$ {baseOrderSubtotal.toLocaleString()}</span>
                     <span className="font-bold text-blue-800">

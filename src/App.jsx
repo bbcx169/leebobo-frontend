@@ -8,7 +8,7 @@ import { SITE_ORIGIN, DEFAULT_SEO_META, ROUTE_SEO_META } from './config/seoRoute
 
 const LAST_ORDER_STORAGE_KEY = 'leebobo_last_submitted_order';
 const CHUNK_RELOAD_KEY = 'leebobo_chunk_reloaded';
-const SHIPPING_ANNOUNCEMENT_DISMISSED_KEY = 'leebobo_shipping_notice_1151217_dismissed';
+const SHIPPING_ANNOUNCEMENT_DISMISSED_KEY = 'leebobo_shipping_notice_1151218_dismissed';
 
 function upsertMetaTag(attrName, attrValue, content) {
   let tag = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
@@ -364,7 +364,7 @@ function AppContent() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-relaxed min-w-0">
                 <span className="font-bold text-amberRed shrink-0">📢 公告</span>
                 <span>
-                  自 <strong className="text-amberRed">115 年 12 月 17 日</strong> 起修正配送與運費規定：專車配送全面改依行政區透明計價（無免運門檻）並開放搬運上樓加購。
+                  自 <strong className="text-amberRed">115 年 12 月 18 日</strong> 起更新配送與運費規定：專車依行政區透明計價，單筆糖葫蘆滿 NT$4,500 折運費 NT$200、滿 NT$8,000 最高折 NT$420（09:30 前 +NT$80）。
                 </span>
                 {location.pathname !== '/delivery-calculator' && (
                   <Link

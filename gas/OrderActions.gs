@@ -220,17 +220,29 @@ function handleCreateOrder(data) {
       } else {
         shippingNoticeLines.push(`配送區域：${verifiedData.shippingDisplayName || verifiedData.deliveryCity || ''}`);
         shippingNoticeLines.push(`搬運方式：${verifiedData.handlingSummary || '一樓／平面點交（含）'}`);
+        if (verifiedData.earlyMorningFee > 0) {
+          shippingNoticeLines.push(`到貨時段：指定 09:30（含）前到貨（+NT$${verifiedData.earlyMorningFee}）`);
+        }
         if (isQuoteRequired) {
+          const extras = [];
+          if (verifiedData.earlyMorningFee > 0) extras.push(`早班 +NT$${verifiedData.earlyMorningFee}`);
+          if (verifiedData.handlingFee > 0) extras.push(`搬運 +NT$${verifiedData.handlingFee} 起`);
+          const discountNote = verifiedData.eligibleQuoteDiscount > 0
+            ? `｜符合滿額折 NT$${verifiedData.eligibleQuoteDiscount} 資格`
+            : '';
           shippingNoticeLines.push(
-            verifiedData.handlingFee > 0
-              ? `運費狀態：另行報價（待確認｜搬運另計 +NT$${verifiedData.handlingFee} 起）`
-              : '運費狀態：另行報價（待確認）'
+            `運費狀態：另行報價（待確認${discountNote}${extras.length > 0 ? '｜另計：' + extras.join('、') : ''}）`
           );
         } else {
+          const discountNote = verifiedData.shippingDiscount > 0
+            ? `（已折 NT$${verifiedData.shippingDiscount}）`
+            : '';
           shippingNoticeLines.push(
             verifiedData.handlingFee > 0
-              ? `預估運費：NT$${verifiedData.shippingFee} 起`
-              : `單趟運費：NT$${verifiedData.shippingFee}`
+              ? `預估運費：NT$${verifiedData.shippingFee} 起${discountNote}`
+              : (verifiedData.shippingFee === 0 && verifiedData.shippingDiscount > 0
+                  ? `單趟運費：NT$0（免運${discountNote}）`
+                  : `單趟運費：NT$${verifiedData.shippingFee}${discountNote}`)
           );
         }
         if (verifiedData.isLargeAreaWarning) {
@@ -245,8 +257,12 @@ function handleCreateOrder(data) {
       });
 
       if (verifiedData.ordererEmail && verifiedData.ordererEmail !== '未提供') {
+        const quoteDiscountLine =
+          isQuoteRequired && verifiedData.eligibleQuoteDiscount > 0
+            ? `（本筆符合滿額運費折抵資格，將於報價確認基本運費後扣除 NT$${verifiedData.eligibleQuoteDiscount}，下限 NT$0）`
+            : '';
         const quoteExtraNote = isQuoteRequired
-          ? '\n※ 本筆訂單之專車運費為「另行報價」，將於確認完整地址與即時車況後，由專人與您聯繫提供正式運費報價。\n'
+          ? `\n※ 本筆訂單之專車運費為「另行報價」，將於確認完整地址與即時車況後，由專人與您聯繫提供正式運費報價${quoteDiscountLine}。\n`
           : '';
         const customerContent = `親愛的顧客您好：\n\n感謝您預約「李伯伯糖葫蘆」！我們已收到您的訂單（編號：${verifiedData.orderNumber}）。\n附件為您的訂單明細 PDF 檔，請您核對內容是否正確。${quoteExtraNote}\n請務必加入 LINE 官方帳號留言，後續我們將由專人與您聯繫確認細節。若有任何疑問，歡迎隨時聯繫 LINE 官方帳號。\n期待在您的活動現場為您服務！\n\n李伯伯糖葫蘆 敬上`;
 
@@ -290,7 +306,15 @@ function handleCreateOrder(data) {
         handlingOptionId: verifiedData.handlingOptionId,
         handlingTitle: verifiedData.handlingTitle,
         handlingSummary: verifiedData.handlingSummary,
+        isEarlyMorning: verifiedData.isEarlyMorning,
+        earlyMorningFee: verifiedData.earlyMorningFee,
+        goodsSubtotal: verifiedData.goodsSubtotal,
+        promoId: verifiedData.promoId,
+        promoLabel: verifiedData.promoLabel,
         baseShippingFee: verifiedData.baseShippingFee,
+        shippingDiscount: verifiedData.shippingDiscount,
+        eligibleQuoteDiscount: verifiedData.eligibleQuoteDiscount,
+        discountedBaseFee: verifiedData.discountedBaseFee,
         handlingFee: verifiedData.handlingFee,
         totalShippingFee: verifiedData.totalShippingFee,
         shippingFee: verifiedData.shippingFee,

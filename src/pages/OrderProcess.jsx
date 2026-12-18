@@ -53,18 +53,18 @@ const OrderProcess = ({ navigateTo }) => {
                     q: "運費如何計算？",
                     a: (
                         <>
-                            所有專車配送訂單皆無免運門檻，統一依「收件行政區」與「交貨／搬運方式」透明計價（出貨起點：新北市三重區）。雙北固定區單趟 NT$300～NT$600；部分遠距行政區與非雙北外縣市採專人另行報價；若選擇門市自取則免運費。可開啟{' '}
+                            專車配送依「收件行政區」、「到貨時段」與「交貨／搬運方式」透明計價（出貨起點：新北市三重區）。雙北固定 26 區單趟 NT$420～NT$750；指定上午 09:30（含）前到貨另加 NT$80；單筆糖葫蘆商品（不含掃帚租押金）滿 NT$4,500 折基本運費 NT$200、滿 NT$8,000 最高折 NT$420（上限鎖定基本運費，遠距 15 區與非雙北外縣市於專人報價確認後扣除）；選擇門市自取則免運費。可開啟{' '}
                             {calculatorLink}{' '}
                             試算。
                         </>
                     )
                 },
-                { q: "可以指定精準的送達時間嗎？", a: "可選擇時段，但受路況影響，建議將收貨時間設定在活動開始前 1-2 小時，保留彈性緩衝。" },
+                { q: "可以指定精準的送達時間嗎？", a: "可選擇時段，但受路況影響，建議將收貨時間設定在活動開始前 1-2 小時，保留彈性緩衝；若指定上午 09:30（含）前到貨，將另加收 NT$80 早班調度費。" },
                 {
                     q: "送貨司機可以幫我送到樓上或是進入會場嗎？",
                     a: (
                         <>
-                            預設為「一樓／平面點交」（不含等候與搬運）。如需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起。可開啟{' '}
+                            預設為「一樓／平面點交」（不含等候與搬運）。如需司機協助搬運上樓，係指送件地單點另計（取件地若需搬運則分開計算）：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起。可開啟{' '}
                             {calculatorLink}{' '}
                             試算。
                         </>
@@ -92,7 +92,7 @@ const OrderProcess = ({ navigateTo }) => {
                     q: "送貨司機可以幫我送到樓上或是進入宴客廳嗎？",
                     a: (
                         <>
-                            預設為「一樓／平面點交」（不含等候與搬運）。若需司機協助搬運上樓，下單時可加購搬運服務：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起；也建議事先安排現場親友或婚企人員接應。可開啟{' '}
+                            預設為「一樓／平面點交」（不含等候與搬運）。若需司機協助搬運上樓，係指送件地單點另計（取件地若需搬運則分開計算）：有電梯・單點 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起｜無電梯 4–6 樓 +NT$210 起；也建議事先安排現場親友或婚企人員接應。可開啟{' '}
                             {calculatorLink}{' '}
                             試算。
                         </>
@@ -170,15 +170,15 @@ const OrderProcess = ({ navigateTo }) => {
                     <div className="space-y-5">
                         <div className="bg-amberRed/5 border border-amberRed/20 rounded-xl px-3.5 py-2.5 text-xs text-darkWood/85 leading-relaxed">
                             <span className="font-bold text-amberRed">📢 公告：</span>
-                            自 <span className="font-bold text-amberRed">115 年 12 月 17 日</span> 起修正配送與運費規定：專車配送取消免運門檻，統一依收件行政區與搬運方式計價，並開放司機協助搬運上樓加購與外縣市報價；門市自取仍享免運。
+                            自 <span className="font-bold text-amberRed">115 年 12 月 18 日</span> 起適用新版配送與運費規定：專車配送依行政區透明計價，單筆糖葫蘆商品滿 NT$4,500 折運費 NT$200、滿 NT$8,000 最高折 NT$420（09:30 前到貨 +NT$80），並開放送件地搬運加購；門市自取仍享免運。
                         </div>
                         <div>
                             <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>雙北專車配送（依行政區計價）</h4>
-                            <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">本服務無免運門檻，運費統一以「雙北專車配送運費試算器」金額為準（出貨起點：新北市三重區）。<br/>預設為一樓／平面點交；如需司機協助搬運上樓可加購（有電梯 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起、4–6 樓 +NT$210 起）。</p>
+                            <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">運費統一以「雙北專車配送運費試算器」金額為準（出貨起點：新北市三重區；雙北固定 26 區單趟 NT$420～NT$750）。<br/>單筆糖葫蘆滿 NT$4,500 折基本運費 NT$200、滿 NT$8,000 最高折 NT$420（不含掃帚租押金）；指定 09:30（含）前到貨另加 NT$80。<br/>預設為一樓／平面點交；如需送件地單點搬運上樓可加購（有電梯 +NT$110 起｜無電梯 B1–3 樓 +NT$140 起、4–6 樓 +NT$210 起）。</p>
                         </div>
                         <div>
                             <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>外縣市與遠距地區</h4>
-                            <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">可選擇「門市自取（免運）」，或選擇「專車配送 → 其他縣市／遠距行政區」，下單後由專人依完整地址與車況另行報價。</p>
+                            <p className="text-sm text-gray-700 pl-3.5 leading-relaxed">可選擇「門市自取（免運）」，或選擇「專車配送 → 其他縣市／遠距 15 區」，下單後由專人依完整地址與車況另行報價（同樣保留滿額運費折抵資格）。</p>
                         </div>
                         <div>
                             <h4 className="font-bold text-[#8B4513] mb-1 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-amberRed"></span>門市自取</h4>

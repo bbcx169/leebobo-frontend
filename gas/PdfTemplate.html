@@ -113,12 +113,32 @@
           <?= handlingSummary ?>
         </span>
       <? } ?>
+      <? if (!isLocked && earlyMorningFee > 0) { ?>
+        <span class="delivery-badge" style="background-color: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; margin-left: 6px;">
+          早班 09:30 前 +NT$<?= earlyMorningFee ?>
+        </span>
+      <? } ?>
+      <? if (!isLocked && shippingDiscount > 0) { ?>
+        <span class="delivery-badge" style="background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; margin-left: 6px;">
+          滿額運費折 NT$<?= shippingDiscount ?>
+        </span>
+      <? } ?>
       <? if (isQuoteRequired) { ?>
         <span class="delivery-badge" style="background-color: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; margin-left: 6px;">
           運費待報價
         </span>
       <? } ?>
+      <? if (isQuoteRequired && eligibleQuoteDiscount > 0) { ?>
+        <span class="delivery-badge" style="background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; margin-left: 6px;">
+          保留滿額折 NT$<?= eligibleQuoteDiscount ?> 資格
+        </span>
+      <? } ?>
     </div>
+    <? if (isQuoteRequired && eligibleQuoteDiscount > 0) { ?>
+      <div style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; background-color: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 12px; line-height: 1.5;">
+        ✅ 符合滿額運費折抵資格：將於專人報價確認基本運費後扣除 NT$<?= eligibleQuoteDiscount ?>（下限 NT$0；早班與搬運費不參與折抵）。
+      </div>
+    <? } ?>
     <? if (isLargeAreaWarning) { ?>
       <div style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; background-color: #FEF3C7; border: 1px solid #FCD34D; color: #92400E; font-size: 12px; line-height: 1.5;">
         ⚠️ 此行政區幅員較大，若實際收件點位於山區、靠海或邊界地段，將於確認訂單前另行核對報價。
@@ -134,7 +154,7 @@
     <table class="info-table">
       <tr><td class="label">活動類型</td><td class="value"><?= data.eventType ?></td></tr>
       <tr><td class="label">活動日期</td><td class="value"><?= data.eventDate || '未填寫' ?></td></tr>
-      <tr><td class="label"><?= isLocked ? '取貨時間' : '收貨時間' ?></td><td class="value"><?= data.eventTime || '未填寫' ?></td></tr>
+      <tr><td class="label"><?= isLocked ? '取貨時間' : '收貨時間' ?></td><td class="value"><?= data.eventTime || '未填寫' ?><?= (!isLocked && earlyMorningFee > 0) ? '（早班 +NT$' + earlyMorningFee + '）' : '' ?></td></tr>
       <? if (!isLocked && shippingDisplayName) { ?>
         <tr><td class="label">出貨起點</td><td class="value"><?= originDisplay ?></td></tr>
         <tr><td class="label">收件區域</td><td class="value"><?= shippingDisplayName ?></td></tr>
@@ -186,21 +206,49 @@
             <td style="padding: 6px 0; text-align: right; color: #059669; font-size: 13px; font-weight: bold;">NT$ <?= (data.broomDeposit || 0).toLocaleString() ?></td>
           </tr>
         <? } ?>
-        <tr>
-          <td style="padding: 6px 0; color: #666666; font-size: 13px;">
-            配送運費
-            <? if (shippingSubNote) { ?>
-              <div style="font-size: 11px; color: #888888; margin-top: 2px;"><?= shippingSubNote ?></div>
-            <? } ?>
-          </td>
-          <td style="padding: 6px 0; text-align: right; color: <?= isQuoteRequired ? '#475569' : '#666666' ?>; font-size: 13px; font-weight: <?= isQuoteRequired ? 'bold' : 'normal' ?>;"><?= shippingAmountText ?></td>
-        </tr>
+        <? if (hasStructuredFixedBreakdown) { ?>
+          <tr>
+            <td style="padding: 6px 0; color: #666666; font-size: 13px;">基本單趟運費</td>
+            <td style="padding: 6px 0; text-align: right; color: #666666; font-size: 13px;">NT$ <?= Number(baseShippingFee).toLocaleString() ?></td>
+          </tr>
+          <? if (shippingDiscount > 0) { ?>
+            <tr>
+              <td style="padding: 6px 0; color: #059669; font-size: 13px; font-weight: bold;">滿額運費折抵<?= promoLabel ? ' (' + promoLabel + ')' : '' ?></td>
+              <td style="padding: 6px 0; text-align: right; color: #059669; font-size: 13px; font-weight: bold;">-NT$ <?= shippingDiscount.toLocaleString() ?></td>
+            </tr>
+          <? } ?>
+          <? if (earlyMorningFee > 0) { ?>
+            <tr>
+              <td style="padding: 6px 0; color: #666666; font-size: 13px;">早班指定到貨 (09:30 前)</td>
+              <td style="padding: 6px 0; text-align: right; color: #666666; font-size: 13px;">+NT$ <?= earlyMorningFee.toLocaleString() ?></td>
+            </tr>
+          <? } ?>
+          <? if (handlingFee > 0) { ?>
+            <tr>
+              <td style="padding: 6px 0; color: #666666; font-size: 13px;"><?= handlingTitle || '司機協助搬運' ?></td>
+              <td style="padding: 6px 0; text-align: right; color: #666666; font-size: 13px;">+NT$ <?= handlingFee.toLocaleString() ?> 起</td>
+            </tr>
+          <? } ?>
+        <? } else { ?>
+          <tr>
+            <td style="padding: 6px 0; color: #666666; font-size: 13px;">
+              配送運費
+              <? if (shippingSubNote) { ?>
+                <div style="font-size: 11px; color: #888888; margin-top: 2px;"><?= shippingSubNote ?></div>
+              <? } ?>
+            </td>
+            <td style="padding: 6px 0; text-align: right; color: <?= isQuoteRequired ? '#475569' : '#666666' ?>; font-size: 13px; font-weight: <?= isQuoteRequired ? 'bold' : 'normal' ?>;"><?= shippingAmountText ?></td>
+          </tr>
+        <? } ?>
         <tr>
           <td style="padding: 15px 0 0 0; color: #3E2723; font-size: 16px; font-weight: bold; border-top: 1px solid #E6D5C3; margin-top: 10px;"><?= isConfirmedShipping ? '訂單總金額' : '預估總金額' ?></td>
           <td style="padding: 15px 0 0 0; text-align: right; color: #A52A2A; font-size: 20px; font-weight: bold; border-top: 1px solid #E6D5C3; margin-top: 10px;">
             <?= totalAmountText ?>
-            <? if (isQuoteRequired && handlingFee > 0) { ?>
-              <div style="font-size: 11px; color: #475569; font-weight: normal; margin-top: 3px;">搬運另計 +NT$<?= handlingFee ?> 起</div>
+            <? if (isQuoteRequired && eligibleQuoteDiscount > 0) { ?>
+              <div style="font-size: 11px; color: #059669; font-weight: bold; margin-top: 3px;">符合滿額折抵：報價後折 NT$<?= eligibleQuoteDiscount ?></div>
+            <? } ?>
+            <? if (isQuoteRequired && remoteExtrasText) { ?>
+              <div style="font-size: 11px; color: #475569; font-weight: normal; margin-top: 3px;">另計：<?= remoteExtrasText ?></div>
             <? } else if (!isLocked && !isConfirmedShipping && handlingFee > 0) { ?>
               <div style="font-size: 11px; color: #888888; font-weight: normal; margin-top: 3px;">含預估搬運費（實際金額以確認後為準）</div>
             <? } ?>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ORIGIN_DISPLAY } from '../../config/deliveryPricing';
+import { ORIGIN_DISPLAY, EARLY_MORNING_FEE, isEarlyMorningTime } from '../../config/deliveryPricing';
 import DistrictSelector from '../delivery/DistrictSelector';
 import HandlingSelector from '../delivery/HandlingSelector';
 import DeliveryTierTable from '../delivery/DeliveryTierTable';
@@ -19,13 +19,21 @@ const Step2Location = ({
   const isPickup = formData.deliveryMethod === 'pickup';
   const isDedicatedVan = formData.deliveryMethod === 'dedicated_van';
 
+  const selectedTime = formData.eventType === 'wedding' ? formData.weddingTime : formData.generalTime;
+  const isSelectedEarly = isEarlyMorningTime(selectedTime);
+
   const renderTimeOptions = () => {
     const options = [<option key="empty" value="" disabled>請選擇時間</option>];
     for (let m = 6 * 60 + 30; m <= 19 * 60; m += 30) {
       const h = Math.floor(m / 60);
       const mins = m % 60;
       const timeStr = `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-      options.push(<option key={timeStr} value={timeStr}>{timeStr}</option>);
+      const earlyTag = isEarlyMorningTime(timeStr) ? `（早班 +NT$${EARLY_MORNING_FEE}）` : '';
+      options.push(
+        <option key={timeStr} value={timeStr}>
+          {timeStr}{earlyTag}
+        </option>
+      );
     }
     return options;
   };
@@ -35,6 +43,12 @@ const Step2Location = ({
       ? (deliveryQuote.customOtherArea || '外縣市')
       : deliveryQuote.displayName
     : '請先選擇行政區';
+
+  const isFixedFree =
+    deliveryQuote &&
+    !deliveryQuote.isRemote &&
+    deliveryQuote.totalShippingFee === 0 &&
+    deliveryQuote.shippingDiscount > 0;
 
   return (
     <div className="space-y-6 animate-[fadeIn_0.3s_ease-out]">
@@ -60,7 +74,7 @@ const Step2Location = ({
             <span className="min-w-0">
               <span className="block font-bold text-darkWood text-base">雙北專車配送</span>
               <span className="block text-xs text-darkWood/65 mt-1 leading-relaxed">
-                出貨起點：{ORIGIN_DISPLAY}（含外縣市另報價）
+                出貨起點：{ORIGIN_DISPLAY}（滿 $4,500 折 $200／滿 $8,000 折 $420）
               </span>
             </span>
           </button>
@@ -117,69 +131,29 @@ const Step2Location = ({
             />
           </div>
 
-          {/* 即時運費預覽與大範圍／遠距提醒 */}
-          {deliveryQuote && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-creamBg/70 border border-warmWood/35 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs text-darkWood/60 font-medium">目前選擇區域</div>
-                  <div className="text-base font-black text-darkWood">{deliveryQuote.displayName}</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs text-darkWood/60 font-medium">預估單趟運費</div>
-                  <div
-                    className={`text-xl font-black ${
-                      deliveryQuote.isRemote ? 'text-slate-600' : 'text-amberRed'
-                    }`}
-                  >
-                    {deliveryQuote.isRemote
-                      ? '另行報價'
-                      : deliveryQuote.handlingFee > 0
-                        ? `NT$${deliveryQuote.totalShippingFee} 起`
-                        : `NT$${deliveryQuote.totalShippingFee}`}
-                  </div>
-                  {deliveryQuote.isRemote && deliveryQuote.handlingFee > 0 && (
-                    <div className="text-xs font-bold text-slate-600">
-                      搬運另計 +NT${deliveryQuote.handlingFee} 起
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <DeliveryAlerts quote={deliveryQuote} />
-
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowTierTable(prev => !prev)}
-                  aria-expanded={showTierTable}
-                  className="text-xs font-bold text-amberRed hover:text-darkWood underline underline-offset-4 transition-colors"
-                >
-                  {showTierTable ? '收合運費價目表 ▴' : '查看雙北與其他地區運費價目表 ▾'}
-                </button>
-              </div>
-
-              {showTierTable && (
-                <div className="pt-2">
-                  <DeliveryTierTable activeTierId={deliveryQuote.tierId} />
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* 既有收貨時間、地點名稱與詳細地址欄位 */}
+          {/* 收貨時間（自動連動早班 +NT$80）、地點名稱與詳細地址 */}
           <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-darkWood mb-2">收貨時間 *</label>
+              <label className="block text-sm font-medium text-darkWood mb-2">
+                收貨時間 *
+                <span className="text-xs text-darkWood/55 font-normal ml-2">
+                  09:30（含）前到貨另加 NT${EARLY_MORNING_FEE} 早班調度費
+                </span>
+              </label>
               <select
                 name={formData.eventType === 'wedding' ? 'weddingTime' : 'generalTime'}
                 required
-                value={formData.weddingTime || formData.generalTime}
+                value={selectedTime || ''}
                 onChange={handleFormChange}
                 className="w-full px-4 py-3 rounded-xl border border-warmWood/30 bg-pureWhite outline-none"
               >
                 {renderTimeOptions()}
               </select>
+              {isSelectedEarly && (
+                <p className="text-xs text-amberRed font-bold mt-1.5 pl-1">
+                  ⏰ 您選擇了 09:30（含）前早班時段，將自動加收 NT${EARLY_MORNING_FEE} 早班調度費（不參與滿額折抵）。
+                </p>
+              )}
             </div>
 
             <div>
@@ -222,6 +196,75 @@ const Step2Location = ({
               </div>
             </div>
           </div>
+
+          {/* 即時運費預覽與大範圍／遠距／折抵提醒 */}
+          {deliveryQuote && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-creamBg/70 border border-warmWood/35 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-xs text-darkWood/60 font-medium">目前選擇區域</div>
+                  <div className="text-base font-black text-darkWood">{deliveryQuote.displayName}</div>
+                  {!deliveryQuote.isRemote && (
+                    <div className="text-xs text-darkWood/70 space-x-2">
+                      <span>基本 NT${deliveryQuote.baseShippingFee}</span>
+                      {deliveryQuote.shippingDiscount > 0 && (
+                        <span className="text-emerald-700 font-bold">
+                          折抵 -NT${deliveryQuote.shippingDiscount}
+                        </span>
+                      )}
+                      {deliveryQuote.earlyMorningFee > 0 && (
+                        <span>早班 +NT${deliveryQuote.earlyMorningFee}</span>
+                      )}
+                      {deliveryQuote.handlingFee > 0 && (
+                        <span>搬運 +NT${deliveryQuote.handlingFee} 起</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="text-right">
+                  <div className="text-xs text-darkWood/60 font-medium">預估單趟運費</div>
+                  {deliveryQuote.isRemote ? (
+                    <>
+                      <div className="text-xl font-black text-slate-600">另行報價</div>
+                      {deliveryQuote.remoteExtras.length > 0 && (
+                        <div className="text-xs font-bold text-slate-600 mt-0.5">
+                          另計：{deliveryQuote.remoteExtras.join('、')}
+                        </div>
+                      )}
+                    </>
+                  ) : isFixedFree ? (
+                    <div className="text-xl font-black text-emerald-700">NT$0（免運）</div>
+                  ) : (
+                    <div className="text-xl font-black text-amberRed">
+                      {deliveryQuote.handlingFee > 0
+                        ? `NT$${deliveryQuote.totalShippingFee} 起`
+                        : `NT$${deliveryQuote.totalShippingFee}`}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <DeliveryAlerts quote={deliveryQuote} />
+
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowTierTable(prev => !prev)}
+                  aria-expanded={showTierTable}
+                  className="text-xs font-bold text-amberRed hover:text-darkWood underline underline-offset-4 transition-colors"
+                >
+                  {showTierTable ? '收合運費價目表 ▴' : '查看雙北與其他地區運費價目表 ▾'}
+                </button>
+              </div>
+
+              {showTierTable && (
+                <div className="pt-2">
+                  <DeliveryTierTable activeTierId={deliveryQuote.tierId} />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

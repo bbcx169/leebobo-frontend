@@ -2,7 +2,7 @@
  * ==========================================
  * 李伯伯糖葫蘆 - PDF 處理服務 (PdfService.gs)
  * ==========================================
- * 此檔案負責將訂單資料進行前置處理（計算數量、判斷地址與運費狀態等），
+ * 此檔案負責將訂單資料進行前置處理（計算數量、判斷地址與 v3 運費／折抵／早班狀態等），
  * 並將變數注入 HTML 模板 (PdfTemplate.html) 生成 PDF 檔案 (Blob)。
  */
 
@@ -34,7 +34,6 @@ const PdfService = {
       }
     }
 
-    // 判斷是否為門市自取（非雙北「其他」專車配送不再誤判為自取）
     const isLocked =
       data.deliveryMethod === 'pickup' ||
       data.deliveryCity === '自取' ||
@@ -77,7 +76,21 @@ const PdfService = {
     const isQuoteRequired = !isLocked && isOrderQuoteRequiredServer(data);
     const isConfirmedShipping = !isLocked && data.shippingStatus === 'confirmed';
     const handlingFee = isLocked ? 0 : (Number(data.handlingFee) || 0);
+    const earlyMorningFee = isLocked ? 0 : (Number(data.earlyMorningFee) || 0);
+    const shippingDiscount = !isLocked && !isQuoteRequired ? (Number(data.shippingDiscount) || 0) : 0;
+    const eligibleQuoteDiscount = !isLocked && isQuoteRequired ? (Number(data.eligibleQuoteDiscount) || 0) : 0;
     const numericShippingFee = isLocked ? 0 : (isQuoteRequired ? null : (Number(data.shippingFee) || 0));
+    const hasStructuredFixedBreakdown =
+      !isLocked &&
+      !isQuoteRequired &&
+      !isConfirmedShipping &&
+      data.baseShippingFee !== undefined &&
+      data.baseShippingFee !== null;
+
+    const remoteExtras = [];
+    if (earlyMorningFee > 0) remoteExtras.push(`早班 +NT$${earlyMorningFee}`);
+    if (handlingFee > 0) remoteExtras.push(`搬運 +NT$${handlingFee} 起`);
+    const remoteExtrasText = remoteExtras.join('、');
 
     let shippingAmountText = 'NT$ 0';
     let shippingSubNote = '';
@@ -86,15 +99,22 @@ const PdfService = {
       shippingSubNote = '門市自取';
     } else if (isQuoteRequired) {
       shippingAmountText = '另行報價';
-      shippingSubNote = handlingFee > 0 ? `搬運另計 +NT$${handlingFee} 起` : '由專人確認後報價';
+      const subParts = [];
+      if (eligibleQuoteDiscount > 0) subParts.push(`報價確認後折 NT$${eligibleQuoteDiscount}`);
+      if (remoteExtrasText) subParts.push(`另計：${remoteExtrasText}`);
+      shippingSubNote = subParts.length > 0 ? subParts.join('｜') : '由專人與您聯繫提供正式報價';
     } else if (isConfirmedShipping) {
       shippingAmountText = `NT$ ${numericShippingFee.toLocaleString()}`;
       shippingSubNote = '專人已確認運費';
     } else {
       shippingAmountText = handlingFee > 0
         ? `NT$ ${numericShippingFee.toLocaleString()} 起`
-        : `NT$ ${numericShippingFee.toLocaleString()}`;
-      shippingSubNote = handlingFee > 0 ? `含預估搬運 +NT$${handlingFee} 起（實際依系統為準）` : '';
+        : (numericShippingFee === 0 && shippingDiscount > 0 ? 'NT$ 0（免運）' : `NT$ ${numericShippingFee.toLocaleString()}`);
+      const subParts = [];
+      if (shippingDiscount > 0) subParts.push(`已折 NT$${shippingDiscount}`);
+      if (earlyMorningFee > 0) subParts.push(`含早班 +NT$${earlyMorningFee}`);
+      if (handlingFee > 0) subParts.push(`含預估搬運 +NT$${handlingFee} 起`);
+      shippingSubNote = subParts.join('｜');
     }
 
     const totalAmountNum = Number(data.totalAmount) || 0;
@@ -113,11 +133,18 @@ const PdfService = {
     template.isQuoteRequired = isQuoteRequired;
     template.isConfirmedShipping = isConfirmedShipping;
     template.isLargeAreaWarning = !isLocked && data.isLargeAreaWarning === true;
+    template.hasStructuredFixedBreakdown = hasStructuredFixedBreakdown;
     template.originDisplay = typeof DELIVERY_ORIGIN_DISPLAY !== 'undefined' ? DELIVERY_ORIGIN_DISPLAY : '新北市三重區';
     template.shippingDisplayName = data.shippingDisplayName || '';
     template.handlingTitle = data.handlingTitle || '';
     template.handlingSummary = data.handlingSummary || '';
     template.handlingFee = handlingFee;
+    template.earlyMorningFee = earlyMorningFee;
+    template.shippingDiscount = shippingDiscount;
+    template.eligibleQuoteDiscount = eligibleQuoteDiscount;
+    template.promoLabel = data.promoLabel || '';
+    template.baseShippingFee = data.baseShippingFee;
+    template.remoteExtrasText = remoteExtrasText;
     template.shippingAmountText = shippingAmountText;
     template.shippingSubNote = shippingSubNote;
     template.totalAmountText = totalAmountText;

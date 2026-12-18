@@ -17,7 +17,7 @@ export const ROUTE_SEO_META = {
   },
   '/delivery-calculator': {
     title: '雙北專車配送運費試算器｜李伯伯糖葫蘆',
-    description: '線上即時試算雙北 41 個行政區專車配送單趟運費、司機協助搬運上樓加購與非雙北外縣市報價（出貨起點：新北市三重區）。',
+    description: '線上即時試算雙北 41 個行政區專車配送單趟運費、滿額運費折抵（滿 NT$4,500 折 NT$200／滿 NT$8,000 折 NT$420）、09:30 前早班調度、送件地搬運加購與外縣市報價（出貨起點：新北市三重區）。',
     canonicalPath: '/delivery-calculator',
     robots: 'index, follow'
   },

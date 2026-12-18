@@ -31,13 +31,26 @@ const OrderReceipt = ({ order, products }) => {
   const isQuoteRequired = isQuoteRequiredOrder(p);
   const isLargeArea = isLargeAreaWarningOrder(p);
   const shippingDisplay = formatOrderShippingText(p);
-  const handlingFee = Number(p.handlingFee) || 0;
+  const handlingFee = isPickup ? 0 : (Number(p.handlingFee) || 0);
+  const earlyMorningFee = isPickup ? 0 : (Number(p.earlyMorningFee) || 0);
+  const shippingDiscount = !isPickup && !isQuoteRequired ? (Number(p.shippingDiscount) || 0) : 0;
+  const eligibleQuoteDiscount = !isPickup && isQuoteRequired ? (Number(p.eligibleQuoteDiscount) || 0) : 0;
   const isConfirmedShipping = p.shippingStatus === 'confirmed';
+  const hasStructuredFixedBreakdown =
+    !isPickup &&
+    !isQuoteRequired &&
+    !isConfirmedShipping &&
+    p.baseShippingFee !== undefined &&
+    p.baseShippingFee !== null;
 
   const resolvedTotal =
     totalPrice !== undefined && totalPrice !== null
       ? Number(totalPrice)
       : Number(p.totalAmount) || 0;
+
+  const remoteExtras = [];
+  if (earlyMorningFee > 0) remoteExtras.push(`早班 +NT$${earlyMorningFee}`);
+  if (handlingFee > 0) remoteExtras.push(`搬運 +NT$${handlingFee} 起`);
 
   const renderDetailRow = (label, value) => (
     <React.Fragment>
@@ -95,15 +108,35 @@ const OrderReceipt = ({ order, products }) => {
                   {p.handlingSummary}
                 </span>
               )}
+              {earlyMorningFee > 0 && (
+                <span className="inline-flex items-center px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold">
+                  早班 09:30 前 +NT${earlyMorningFee}
+                </span>
+              )}
+              {shippingDiscount > 0 && (
+                <span className="inline-flex items-center px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                  滿額運費折 NT${shippingDiscount}
+                </span>
+              )}
               {isQuoteRequired && (
                 <span className="inline-flex items-center px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold">
                   運費待報價
+                </span>
+              )}
+              {eligibleQuoteDiscount > 0 && (
+                <span className="inline-flex items-center px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                  保留滿額折 NT${eligibleQuoteDiscount} 資格
                 </span>
               )}
             </>
           )}
         </div>
 
+        {!isPickup && isQuoteRequired && eligibleQuoteDiscount > 0 && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs leading-relaxed font-medium">
+            ✅ 符合滿額運費折抵資格：將於專人報價確認基本運費後扣除 <strong>NT${eligibleQuoteDiscount}</strong>（下限 NT$0；早班與搬運費不參與折抵）。
+          </div>
+        )}
         {!isPickup && isLargeArea && (
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed font-medium">
             ⚠️ {LARGE_AREA_WARNING_TEXT}
@@ -135,7 +168,10 @@ const OrderReceipt = ({ order, products }) => {
             </>
           ) : (
             <>
-              {renderDetailRow('收貨時間', p.eventTime)}
+              {renderDetailRow(
+                '收貨時間',
+                earlyMorningFee > 0 ? `${p.eventTime}（早班 +NT$${earlyMorningFee}）` : p.eventTime
+              )}
               {p.shippingDisplayName && renderDetailRow('出貨起點', ORIGIN_DISPLAY)}
               {p.shippingDisplayName && renderDetailRow('收件區域', p.shippingDisplayName)}
               {renderDetailRow('地點名稱', locationText)}
@@ -206,17 +242,44 @@ const OrderReceipt = ({ order, products }) => {
             </>
           )}
 
-          <div className="flex justify-between items-start gap-2 text-darkWood/70 text-xs">
-            <div>
-              <span>配送運費</span>
-              {shippingDisplay.subText && (
-                <span className="block text-[11px] text-darkWood/55 mt-0.5">{shippingDisplay.subText}</span>
+          {hasStructuredFixedBreakdown ? (
+            <>
+              <div className="flex justify-between text-darkWood/70 text-xs">
+                <span>基本單趟運費</span>
+                <span>NT$ {Number(p.baseShippingFee).toLocaleString()}</span>
+              </div>
+              {shippingDiscount > 0 && (
+                <div className="flex justify-between text-emerald-700 font-bold text-xs">
+                  <span>滿額運費折抵{p.promoLabel ? ` (${p.promoLabel})` : ''}</span>
+                  <span>-NT$ {shippingDiscount.toLocaleString()}</span>
+                </div>
               )}
+              {earlyMorningFee > 0 && (
+                <div className="flex justify-between text-darkWood/70 text-xs">
+                  <span>早班指定到貨 (09:30 前)</span>
+                  <span>+NT$ {earlyMorningFee.toLocaleString()}</span>
+                </div>
+              )}
+              {handlingFee > 0 && (
+                <div className="flex justify-between text-darkWood/70 text-xs">
+                  <span>{p.handlingTitle || '司機協助搬運'}</span>
+                  <span>+NT$ {handlingFee.toLocaleString()} 起</span>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="flex justify-between items-start gap-2 text-darkWood/70 text-xs">
+              <div>
+                <span>配送運費</span>
+                {shippingDisplay.subText && (
+                  <span className="block text-[11px] text-darkWood/55 mt-0.5">{shippingDisplay.subText}</span>
+                )}
+              </div>
+              <span className={isQuoteRequired ? 'font-bold text-slate-700 shrink-0' : 'shrink-0'}>
+                {shippingDisplay.amountText}
+              </span>
             </div>
-            <span className={isQuoteRequired ? 'font-bold text-slate-700 shrink-0' : 'shrink-0'}>
-              {shippingDisplay.amountText}
-            </span>
-          </div>
+          )}
 
           <div className="flex justify-between items-end text-darkWood font-bold text-lg pt-3 mt-3 border-t border-warmWood/30 gap-2">
             <span>{isConfirmedShipping ? '訂單總金額' : '預估總金額'}</span>
@@ -227,9 +290,14 @@ const OrderReceipt = ({ order, products }) => {
                     NT$ {resolvedTotal.toLocaleString()}
                     <span className="text-sm text-slate-600 ml-1">＋ 運費另報</span>
                   </span>
-                  {handlingFee > 0 && (
+                  {eligibleQuoteDiscount > 0 && (
+                    <span className="block text-[11px] font-bold text-emerald-700 mt-0.5">
+                      符合滿額折抵：報價後折 NT${eligibleQuoteDiscount}
+                    </span>
+                  )}
+                  {remoteExtras.length > 0 && (
                     <span className="block text-[11px] font-medium text-slate-600 mt-0.5">
-                      搬運另計 +NT${handlingFee} 起
+                      另計：{remoteExtras.join('、')}
                     </span>
                   )}
                 </>

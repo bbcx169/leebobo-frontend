@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   ORIGIN_DISPLAY,
   DELIVERY_NOTICES,
+  DELIVERY_SLOT_OPTIONS,
+  CALCULATOR_PROMO_OPTIONS,
   calculateDeliveryFee
 } from '../config/deliveryPricing';
 import DistrictSelector from '../components/delivery/DistrictSelector';
@@ -15,6 +17,12 @@ export default function DeliveryCalculator() {
   const [selectedDistrict, setSelectedDistrict] = useState('板橋區');
   const [customOtherArea, setCustomOtherArea] = useState('');
   const [handlingId, setHandlingId] = useState('none');
+  const [isEarlyMorning, setIsEarlyMorning] = useState(false);
+  const [selectedPromoOptionId, setSelectedPromoOptionId] = useState('none');
+
+  const selectedPromoOption =
+    CALCULATOR_PROMO_OPTIONS.find(opt => opt.id === selectedPromoOptionId) ||
+    CALCULATOR_PROMO_OPTIONS[0];
 
   const quote = useMemo(
     () =>
@@ -22,15 +30,26 @@ export default function DeliveryCalculator() {
         city: selectedCity,
         district: selectedDistrict,
         customOtherArea,
-        handlingId
+        handlingId,
+        isEarlyMorning,
+        goodsSubtotal: selectedPromoOption.goodsSubtotal
       }),
-    [selectedCity, selectedDistrict, customOtherArea, handlingId]
+    [
+      selectedCity,
+      selectedDistrict,
+      customOtherArea,
+      handlingId,
+      isEarlyMorning,
+      selectedPromoOption.goodsSubtotal
+    ]
   );
 
   const handleSelectDistrict = (city, district) => {
     setSelectedCity(city);
     setSelectedDistrict(district);
   };
+
+  const isFixedFree = !quote.isRemote && quote.totalShippingFee === 0 && quote.shippingDiscount > 0;
 
   return (
     <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-6">
@@ -115,7 +134,7 @@ export default function DeliveryCalculator() {
 
           <section
             aria-labelledby="calc-step2-heading"
-            className="bg-pureWhite/80 backdrop-blur-md rounded-2xl border border-warmWood/30 shadow-sm p-5 sm:p-6 space-y-4"
+            className="bg-pureWhite/80 backdrop-blur-md rounded-2xl border border-warmWood/30 shadow-sm p-5 sm:p-6 space-y-5"
           >
             <div className="flex items-center justify-between gap-2">
               <h2
@@ -125,15 +144,119 @@ export default function DeliveryCalculator() {
                 <span className="w-7 h-7 rounded-lg bg-amberRed/10 text-amberRed border border-amberRed/20 text-xs font-black inline-flex items-center justify-center shrink-0">
                   02
                 </span>
-                選擇交貨／搬運方式
+                選擇交貨方式與條件
               </h2>
               <span className="text-xs text-darkWood/55 font-medium">單選項目</span>
             </div>
 
-            <HandlingSelector
-              selectedHandlingId={handlingId}
-              onSelectHandling={setHandlingId}
-            />
+            {/* 2.1 交貨／搬運方式 */}
+            <div className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-sm font-bold text-darkWood">交貨／搬運方式</h3>
+                <span className="text-xs text-darkWood/55">搬運費不參與滿額折抵</span>
+              </div>
+              <HandlingSelector
+                selectedHandlingId={handlingId}
+                onSelectHandling={setHandlingId}
+              />
+            </div>
+
+            {/* 2.2 到貨時段（早班加價） */}
+            <div className="pt-4 border-t border-warmWood/25 space-y-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-bold text-darkWood">到貨時段</h3>
+                <span className="text-xs text-darkWood/55">早班調度費不參與滿額折抵</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {DELIVERY_SLOT_OPTIONS.map(slot => {
+                  const isSelected = slot.isEarlyMorning === isEarlyMorning;
+                  return (
+                    <button
+                      key={slot.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setIsEarlyMorning(slot.isEarlyMorning)}
+                      className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-left transition-all ${
+                        isSelected
+                          ? 'border-amberRed bg-amberRed/5 ring-2 ring-amberRed/15'
+                          : 'border-warmWood/30 bg-white hover:border-amberRed/40 hover:bg-creamBg/50'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          isSelected ? 'border-amberRed' : 'border-darkWood/30'
+                        }`}
+                      >
+                        {isSelected && <span className="w-2 h-2 rounded-full bg-amberRed" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-bold text-darkWood leading-snug">
+                          {slot.title}
+                        </span>
+                        <span
+                          className={`block text-xs font-bold mt-0.5 ${
+                            isSelected ? 'text-amberRed' : 'text-darkWood/60'
+                          }`}
+                        >
+                          {slot.sub}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2.3 單筆商品金額（滿額運費折抵） */}
+            <div className="pt-4 border-t border-warmWood/25 space-y-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-bold text-darkWood">單筆糖葫蘆商品金額（滿額運費折抵）</h3>
+                <span className="text-xs text-darkWood/55">不含道具租金與押金</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {CALCULATOR_PROMO_OPTIONS.map(opt => {
+                  const isSelected = opt.id === selectedPromoOptionId;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedPromoOptionId(opt.id)}
+                      className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-left transition-all ${
+                        isSelected
+                          ? 'border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/15'
+                          : 'border-warmWood/30 bg-white hover:border-emerald-400 hover:bg-emerald-50/30'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          isSelected ? 'border-emerald-600' : 'border-darkWood/30'
+                        }`}
+                      >
+                        {isSelected && <span className="w-2 h-2 rounded-full bg-emerald-600" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-bold text-darkWood leading-snug">
+                          {opt.title}
+                        </span>
+                        <span
+                          className={`block text-xs font-bold mt-0.5 ${
+                            isSelected ? 'text-emerald-700' : 'text-darkWood/60'
+                          }`}
+                        >
+                          {opt.sub}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-darkWood/60 leading-relaxed">
+                ※ 最高折抵至基本運費 NT$0（絕不倒扣商品價）；遠距 15 區與其他縣市保留折抵資格，由專人報價確認基本運費後扣除。
+              </p>
+            </div>
           </section>
         </div>
 
@@ -157,6 +280,30 @@ export default function DeliveryCalculator() {
                     {quote.isRemote ? '另行報價' : `NT$${quote.baseShippingFee}`}
                   </span>
                 </div>
+
+                {!quote.isRemote && quote.shippingDiscount > 0 && (
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-darkWood/65 shrink-0">滿額運費折抵（{quote.promoLabel}）</span>
+                    <span className="font-bold text-emerald-700 text-right">-NT${quote.shippingDiscount}</span>
+                  </div>
+                )}
+
+                {quote.isRemote && quote.eligibleQuoteDiscount > 0 && (
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-darkWood/65 shrink-0">滿額折抵資格（{quote.promoLabel}）</span>
+                    <span className="font-bold text-emerald-700 text-right">
+                      報價後折 NT${quote.eligibleQuoteDiscount}
+                    </span>
+                  </div>
+                )}
+
+                {quote.earlyMorningFee > 0 && (
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-darkWood/65 shrink-0">早班指定到貨（09:30 前）</span>
+                    <span className="font-bold text-darkWood text-right">+NT${quote.earlyMorningFee}</span>
+                  </div>
+                )}
+
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-darkWood/65 shrink-0">交貨／搬運方式</span>
                   <span className="font-bold text-darkWood text-right">
@@ -171,21 +318,29 @@ export default function DeliveryCalculator() {
                   {quote.isRemote ? (
                     <>
                       <div className="text-2xl font-black text-slate-600">另行報價</div>
-                      {quote.handlingFee > 0 && (
+                      {quote.remoteExtras.length > 0 && (
                         <div className="text-xs font-bold text-slate-600 mt-1">
-                          搬運另計 +NT${quote.handlingFee} 起
+                          另計：{quote.remoteExtras.join('、')}
                         </div>
                       )}
                     </>
+                  ) : isFixedFree ? (
+                    <div className="text-2xl font-black text-emerald-700">NT$0（免運）</div>
                   ) : (
                     <>
                       <div className="text-3xl font-black text-amberRed">
                         NT${quote.totalShippingFee}
                         {quote.handlingFee > 0 ? ' 起' : ''}
                       </div>
-                      {quote.handlingFee > 0 && (
-                        <div className="text-xs font-bold text-darkWood/60 mt-1">
-                          含搬運 +NT${quote.handlingFee} 起（實際依系統顯示為準）
+                      {(quote.shippingDiscount > 0 || quote.earlyMorningFee > 0 || quote.handlingFee > 0) && (
+                        <div className="text-xs font-medium text-darkWood/60 mt-1">
+                          {[
+                            quote.shippingDiscount > 0 ? `已折 NT$${quote.shippingDiscount}` : '',
+                            quote.earlyMorningFee > 0 ? `含早班 +NT$${quote.earlyMorningFee}` : '',
+                            quote.handlingFee > 0 ? `含搬運 +NT$${quote.handlingFee} 起` : ''
+                          ]
+                            .filter(Boolean)
+                            .join('｜')}
                         </div>
                       )}
                     </>
@@ -204,7 +359,7 @@ export default function DeliveryCalculator() {
         <DeliveryTierTable activeTierId={quote.tierId} />
       </section>
 
-      {/* 配送須知與說明（改為與主站一致的奶油暖白玻璃卡片） */}
+      {/* 配送須知與說明（6 點常態文案） */}
       <section
         aria-labelledby="calc-notice-heading"
         className="bg-pureWhite/80 backdrop-blur-md border border-warmWood/30 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4"

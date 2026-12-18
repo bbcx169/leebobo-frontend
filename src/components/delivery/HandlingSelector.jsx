@@ -1,9 +1,9 @@
 import React from 'react';
-import { HANDLING_OPTIONS } from '../../config/deliveryPricing';
+import { HANDLING_OPTIONS, HANDLING_SINGLE_POINT_NOTE } from '../../config/deliveryPricing';
 
 export default function HandlingSelector({ selectedHandlingId = 'none', onSelectHandling }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {HANDLING_OPTIONS.map(opt => {
           const isSelected = opt.id === selectedHandlingId;
@@ -43,6 +43,7 @@ export default function HandlingSelector({ selectedHandlingId = 'none', onSelect
           );
         })}
       </div>
+      <p className="text-xs text-darkWood/60 leading-relaxed">{HANDLING_SINGLE_POINT_NOTE}</p>
     </div>
   );
 }

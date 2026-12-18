@@ -11,7 +11,11 @@ import Step4Confirm from '../components/checkout/Step4Confirm';
 import { formatSpecificDetails } from '../utils/orderDetails';
 import { fetchProductAvailability, normalizeProductAvailability } from '../utils/productAvailability';
 import { postGasApi } from '../utils/gasApi';
-import { calculateDeliveryFee, normalizeTW } from '../config/deliveryPricing';
+import {
+  calculateDeliveryFee,
+  isEarlyMorningTime,
+  normalizeTW
+} from '../config/deliveryPricing';
 
 const Checkout = ({
   cart,
@@ -87,7 +91,7 @@ const Checkout = ({
   }, []);
 
   // ==========================================
-  // 金額與運費試算器計算（無免運規則）
+  // 金額與運費試算器計算（v3：路線 B + 早班 +80 + 滿額折抵）
   // ==========================================
   const availableCart = Object.fromEntries(
     Object.entries(cart).filter(([id]) => productAvailability[String(id)] !== false)
@@ -100,6 +104,7 @@ const Checkout = ({
     (sum, [id, qty]) => (parseInt(id, 10) !== 5 ? sum + qty : sum),
     0
   );
+  // 糖葫蘆商品小計（嚴格排除掃帚租金與押金，供滿額運費折抵門檻計算）
   const candySubtotal = Object.entries(availableCart).reduce((total, [id, qty]) => {
     if (parseInt(id, 10) === 5) return total;
     const product = products.find(p => p.id === parseInt(id, 10));
@@ -108,6 +113,8 @@ const Checkout = ({
 
   const isPickup = formData.deliveryMethod === 'pickup';
   const isDedicatedVan = formData.deliveryMethod === 'dedicated_van';
+  const selectedTime = formData.eventType === 'wedding' ? formData.weddingTime : formData.generalTime;
+  const isEarlyMorning = isDedicatedVan && isEarlyMorningTime(selectedTime);
 
   const deliveryQuote = useMemo(() => {
     if (!isDedicatedVan || !formData.shippingCity || !formData.shippingDistrict) {
@@ -117,14 +124,18 @@ const Checkout = ({
       city: formData.shippingCity,
       district: formData.shippingDistrict,
       customOtherArea: formData.customOtherArea,
-      handlingId: formData.handlingOptionId || 'none'
+      handlingId: formData.handlingOptionId || 'none',
+      isEarlyMorning,
+      goodsSubtotal: candySubtotal
     });
   }, [
     isDedicatedVan,
     formData.shippingCity,
     formData.shippingDistrict,
     formData.customOtherArea,
-    formData.handlingOptionId
+    formData.handlingOptionId,
+    isEarlyMorning,
+    candySubtotal
   ]);
 
   const isQuoteRequired = isDedicatedVan && deliveryQuote?.shippingStatus === 'quote_required';
@@ -185,6 +196,8 @@ const Checkout = ({
         deliveryMethod: 'pickup',
         deliveryCity: 'pickup',
         handlingOptionId: 'none',
+        weddingTime: '',
+        generalTime: '',
         weddingAddress: '',
         generalAddress: '',
         weddingLocation: '',
@@ -261,7 +274,7 @@ const Checkout = ({
           setAlertMsg("請選擇收件行政區。");
           return;
         }
-        if (!(formData.eventType === 'wedding' ? formData.weddingTime : formData.generalTime)) {
+        if (!selectedTime) {
           setAlertMsg("請選擇收貨時間。");
           return;
         }
@@ -327,7 +340,7 @@ const Checkout = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const locationText = formData.eventType === 'wedding' ? formData.weddingLocation : formData.generalLocation;
-    const finalEventTime = isPickup ? '需配合商家時間地點自取' : (formData.weddingTime || formData.generalTime || '未提供');
+    const finalEventTime = isPickup ? '需配合商家時間地點自取' : (selectedTime || '未提供');
     const specificDetails = formatSpecificDetails({
       isPickup,
       locationName: locationText,
@@ -352,7 +365,15 @@ const Checkout = ({
       handlingOptionId: isPickup ? 'none' : (deliveryQuote?.handling?.id || 'none'),
       handlingTitle: isPickup ? '一樓／平面點交' : (deliveryQuote?.handling?.title || '一樓／平面點交'),
       handlingSummary: isPickup ? '一樓／平面點交（含）' : (deliveryQuote?.handling?.summary || '一樓／平面點交（含）'),
+      isEarlyMorning: isPickup ? false : Boolean(deliveryQuote?.isEarlyMorning),
+      earlyMorningFee: isPickup ? 0 : (deliveryQuote?.earlyMorningFee || 0),
+      goodsSubtotal: candySubtotal,
+      promoId: isPickup ? 'none' : (deliveryQuote?.promoId || 'none'),
+      promoLabel: isPickup ? '未滿折抵門檻' : (deliveryQuote?.promoLabel || '未滿折抵門檻'),
       baseShippingFee: isPickup ? 0 : (deliveryQuote ? deliveryQuote.baseShippingFee : null),
+      shippingDiscount: isPickup ? 0 : (deliveryQuote ? deliveryQuote.shippingDiscount : null),
+      eligibleQuoteDiscount: isPickup ? 0 : (deliveryQuote?.eligibleQuoteDiscount || 0),
+      discountedBaseFee: isPickup ? 0 : (deliveryQuote ? deliveryQuote.discountedBaseFee : null),
       handlingFee: isPickup ? 0 : (deliveryQuote?.handlingFee || 0),
       totalShippingFee: isPickup ? 0 : (deliveryQuote ? deliveryQuote.totalShippingFee : null),
       shippingFee: isPickup ? 0 : (deliveryQuote ? deliveryQuote.totalShippingFee : null),
