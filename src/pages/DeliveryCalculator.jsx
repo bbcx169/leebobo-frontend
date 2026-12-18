@@ -69,22 +69,44 @@ export default function DeliveryCalculator() {
             aria-hidden="true"
             className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pureWhite border border-warmWood/40 shadow-sm flex items-center justify-center shrink-0"
           >
-            <svg viewBox="0 0 48 48" fill="none" className="w-10 h-10">
+            <svg viewBox="0 0 64 64" fill="none" className="w-11 h-11">
+              {/* 貨廂主體 */}
               <path
-                d="M10 34C13 24 22 22 28 16C31 13 33 10 36 10"
-                stroke="#A52A2A"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeDasharray="3.5 3.5"
+                d="M11 14H36C37.6569 14 39 15.3431 39 17V45H11C9.34315 45 8 43.6569 8 42V17C8 15.3431 9.34315 14 11 14Z"
+                fill="#FBB24C"
               />
-              <circle cx="36.5" cy="10" r="4" fill="#A52A2A" />
-              <circle cx="36.5" cy="10" r="1.5" fill="#FAF7F2" />
-              <rect x="8" y="21" width="19" height="14" rx="2.5" fill="#FAF7F2" stroke="#8B4513" strokeWidth="1.8" />
-              <path d="M27 25H34.5L39 30V35H27V25Z" fill="#D2B48C" fillOpacity="0.45" stroke="#8B4513" strokeWidth="1.8" strokeLinejoin="round" />
-              <path d="M29.5 27.5H33.5L36.2 30.5H29.5V27.5Z" fill="#FFFFFF" />
-              <circle cx="15" cy="36" r="3.2" fill="#8B4513" stroke="#FAF7F2" strokeWidth="1.8" />
-              <circle cx="33" cy="36" r="3.2" fill="#8B4513" stroke="#FAF7F2" strokeWidth="1.8" />
-              <path d="M4 25H7M2.5 29H6.5" stroke="#A52A2A" strokeWidth="2" strokeLinecap="round" />
+              {/* 貨廂右側立體陰影 */}
+              <path
+                d="M35.5 14H36C37.6569 14 39 15.3431 39 17V45H35.5V14Z"
+                fill="#E99635"
+              />
+              {/* 貨廂中段橫條 */}
+              <rect x="8" y="28.5" width="27.5" height="4.8" fill="#EA9834" />
+              <rect x="35.5" y="28.5" width="3.5" height="4.8" fill="#D88224" />
+
+              {/* 車頭主體 */}
+              <path
+                d="M39 21.5H49.6C50.9 21.5 52 22.3 52.4 23.5L56 33.5V42C56 43.6569 54.6569 45 53 45H39V21.5Z"
+                fill="#D9514C"
+              />
+              {/* 車頭前緣微陰影 */}
+              <path
+                d="M53.8 33.5H56V42C56 43.6569 54.6569 45 53 45H51.6C52.9 44.5 53.8 43.4 53.8 42V33.5Z"
+                fill="#C03E39"
+              />
+              {/* 擋風玻璃（與車頭前斜邊齊平） */}
+              <path
+                d="M44.5 26H53.3L56 33.5H44.5V26Z"
+                fill="#DCE4F4"
+              />
+              <path
+                d="M51.1 26H53.3L56 33.5H53.8L51.1 26Z"
+                fill="#C3CFE8"
+              />
+
+              {/* 車輪 */}
+              <circle cx="17.5" cy="45.5" r="4.6" fill="#4D536B" />
+              <circle cx="46.5" cy="45.5" r="4.6" fill="#4D536B" />
             </svg>
           </div>
 

@@ -353,7 +353,7 @@ function AppContent() {
 
       {/* 🚀 頁面路由器 */}
       <div className="pt-24 pb-10 min-h-[85vh]">
-        {/* 全站細長可關閉公告條（自 115 年 12 月 17 日起配送與運費規定修正） */}
+        {/* 全站細長可關閉公告條（自 115 年 12 月 18 日起配送與運費規定修正） */}
         {isShippingNoticeVisible && (
           <div className="relative z-20 max-w-7xl mx-auto px-4 pt-2 pb-1">
             <div
@@ -364,7 +364,7 @@ function AppContent() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-relaxed min-w-0">
                 <span className="font-bold text-amberRed shrink-0">📢 公告</span>
                 <span>
-                  自 <strong className="text-amberRed">115 年 12 月 18 日</strong> 起更新配送與運費規定：專車依行政區透明計價，單筆糖葫蘆滿 NT$4,500 折運費 NT$200、滿 NT$8,000 最高折 NT$420（09:30 前 +NT$80）。
+                  自 <strong className="text-amberRed">115 年 12 月 18 日</strong> 起更新配送與運費規定：專車依行政區透明計價，單筆糖葫蘆滿 NT$4,500 折運費 NT$200、滿 NT$8,000 最高折 NT$420。
                 </span>
                 {location.pathname !== '/delivery-calculator' && (
                   <Link
